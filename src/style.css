@@ -400,11 +400,24 @@ body.setup-mode::before{content:"";position:fixed;z-index:0;pointer-events:none;
 @media(max-width:700px){.call-live-mode .device-row.needs-config{top:68px;grid-template-columns:1fr;gap:3px 12px;padding:10px 14px}.device-row.needs-config::after{font-size:11px}}
 
 
-/* One swatch opens the browser's native color picker. */
-.drawing-color-picker{-webkit-appearance:none;appearance:none;display:block;padding:0;overflow:hidden;background:transparent;cursor:pointer;flex:none}
-.drawing-color-picker::-webkit-color-swatch-wrapper{padding:0}
-.drawing-color-picker::-webkit-color-swatch{border:0;border-radius:50%}
-.drawing-color-picker::-moz-color-swatch{border:0;border-radius:50%}
+/* Custom themed drop-up picker, anchored above the drawing toolbar. */
+.drawing-color-group{position:relative;display:flex;align-items:center;flex:none}
+.drawing-color-picker{display:block;padding:0;background:var(--drawing-swatch,#fff);cursor:pointer;flex:none}
+.drawing-color-popup{position:absolute;z-index:20;right:-34px;bottom:calc(100% + 15px);width:218px;max-width:calc(100vw - 24px);padding:12px;border:1px solid #69507b;border-radius:18px;background:rgba(30,23,37,.97);color:#e5d6f4;box-shadow:0 12px 32px #0008;backdrop-filter:blur(16px);font:13px 'DM Sans',sans-serif;pointer-events:auto}
+.drawing-color-popup[hidden]{display:none}
+.drawing-picker-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;font-weight:500}
+.drawing-picker-heading button{border:0;background:transparent;color:#d0b4f1;font-size:20px;line-height:1;padding:0 3px}
+.drawing-color-field{position:relative;height:108px;border-radius:10px;background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,var(--picker-hue,#f00));cursor:crosshair;touch-action:none}
+.drawing-color-field:focus-visible{outline:2px solid #c6a9ec;outline-offset:3px}
+#draw-color-cursor{position:absolute;width:14px;height:14px;border:2px solid #fff;box-shadow:0 0 0 1px #0009;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.drawing-color-hue{display:block;width:100%;height:10px;margin:12px 0;-webkit-appearance:none;appearance:none;border:0;border-radius:999px;background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);cursor:pointer}
+.drawing-color-hue::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border:2px solid #f2edf7;border-radius:50%;background:#c6a9ec;box-shadow:0 0 3px #000}
+.drawing-color-hue::-moz-range-thumb{width:13px;height:13px;border:2px solid #f2edf7;border-radius:50%;background:#c6a9ec;box-shadow:0 0 3px #000}
+.drawing-color-footer{display:flex;align-items:center;gap:8px}
+.drawing-color-preview{width:25px;height:25px;border:1px solid #9a7cb2;border-radius:50%;background:#fff;flex:none}
+#draw-color-hex{width:0;min-width:0;flex:1;padding:6px;border:1px solid #5b456d;border-radius:8px;background:#1b1421;color:#f2edf7;font-size:12px;text-align:center}
+#draw-color-done{padding:6px 10px;border:0;border-radius:8px;background:#c6a9ec;color:#1b1421;font-size:12px;font-weight:600}
+@media(max-width:700px){.drawing-color-popup{right:-22px;bottom:calc(100% + 12px);width:204px}}
 
 
 /* Compact patient-only music control, matching other hover-revealed call controls. */
@@ -417,4 +430,5 @@ body.setup-mode::before{content:"";position:fixed;z-index:0;pointer-events:none;
   .preview-wrap.in-call:hover .patient-music-box,.preview-wrap.in-call:focus-within .patient-music-box{opacity:1;pointer-events:auto}
 }
 @media(max-width:700px){.preview-wrap.in-call .patient-music-box{gap:8px}.preview-wrap.in-call .patient-music-box .music-left small{max-width:100%}}
+
 

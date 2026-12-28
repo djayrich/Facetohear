@@ -704,7 +704,7 @@ function activateInCallUI() {
   endButton.id = 'hangup-call'; endButton.className = 'round-control end-preview-control';
   endButton.title = 'Terminar chamada'; endButton.setAttribute('aria-label', 'Terminar chamada'); endButton.innerHTML = icon('end', 18);
   $('.preview-controls')?.append(endButton);
-  preview.insertAdjacentHTML('beforeend', `<video id="remote-video" class="remote-call-video" autoplay playsinline></video>${state.role === 'host' ? `<div id="call-invite-overlay" class="call-invite-overlay"><div class="call-invite-content"><button id="call-invite" type="button">${icon('copy', 18)} Partilhar link</button><small>Assim que a outra pessoa aceitar, a chamada começa.</small></div></div>` : ''}<canvas id="annotation-canvas" aria-label="Área partilhada de desenho"></canvas>${state.role === 'host' ? `<div class="drawing-tools" role="toolbar" aria-label="Ferramentas de desenho"><button id="draw-pen" class="drawing-tool" aria-pressed="false" title="Lápis" aria-label="Lápis">${icon('pencil', 18)}</button><button id="draw-eraser" class="drawing-tool" title="Borracha" aria-label="Borracha">${icon('eraser', 18)}</button><input id="draw-color" class="drawing-color active drawing-color-picker" type="color" value="#ffffff" title="Escolher cor" aria-label="Cor do lápis"><button id="draw-clear" class="drawing-tool" title="Apagar tudo" aria-label="Apagar tudo">${icon('trash', 18)}</button></div>` : ''}<div id="self-tile" class="self-tile hidden"><video id="self-video" autoplay muted playsinline></video><div class="self-caption">${icon('check', 13)} Tu</div></div>${state.role === 'guest' ? `<div id="music-volume-wrap" class="music-box call-music-box patient-music-box hidden">${musicEqMarkup()}<div class="music-left"><div class="music-icon" id="remote-music-icon">${icon('music', 18)}</div><div><b>Som de fundo</b><small id="call-music-name">Som de fundo</small></div></div><div class="music-actions patient-music-actions"><label class="music-module-volume">${icon('sound', 17)}<input id="remote-volume" type="range" min="0" max="100" value="70" aria-label="Volume do som de fundo"><b id="vol-number">70%</b></label></div></div>` : ''}`);
+  preview.insertAdjacentHTML('beforeend', `<video id="remote-video" class="remote-call-video" autoplay playsinline></video>${state.role === 'host' ? `<div id="call-invite-overlay" class="call-invite-overlay"><div class="call-invite-content"><button id="call-invite" type="button">${icon('copy', 18)} Partilhar link</button><small>Assim que a outra pessoa aceitar, a chamada começa.</small></div></div>` : ''}<canvas id="annotation-canvas" aria-label="Área partilhada de desenho"></canvas>${state.role === 'host' ? `<div class="drawing-tools" role="toolbar" aria-label="Ferramentas de desenho"><button id="draw-pen" class="drawing-tool" aria-pressed="false" title="Lápis" aria-label="Lápis">${icon('pencil', 18)}</button><button id="draw-eraser" class="drawing-tool" title="Borracha" aria-label="Borracha">${icon('eraser', 18)}</button><div class="drawing-color-group"><button id="draw-color" type="button" class="drawing-color active drawing-color-picker" style="--drawing-swatch:#ffffff" title="Escolher cor" aria-label="Cor do lápis" aria-expanded="false" aria-haspopup="dialog" aria-controls="draw-color-popup"></button><div id="draw-color-popup" class="drawing-color-popup" role="dialog" aria-label="Escolher cor do lápis" hidden><div class="drawing-picker-heading"><span>Cor do lápis</span><button type="button" id="draw-color-close" aria-label="Fechar seletor">×</button></div><div id="draw-color-field" class="drawing-color-field" tabindex="0" aria-label="Saturação e brilho, usa as setas para ajustar"><span id="draw-color-cursor" aria-hidden="true"></span></div><input id="draw-color-hue" class="drawing-color-hue" type="range" min="0" max="359" value="0" aria-label="Matiz"><div class="drawing-color-footer"><span id="draw-color-preview" class="drawing-color-preview" aria-hidden="true"></span><input id="draw-color-hex" type="text" value="#FFFFFF" maxlength="7" spellcheck="false" aria-label="Código hexadecimal da cor"><button type="button" id="draw-color-done">OK</button></div></div></div><button id="draw-clear" class="drawing-tool" title="Apagar tudo" aria-label="Apagar tudo">${icon('trash', 18)}</button></div>` : ''}<div id="self-tile" class="self-tile hidden"><video id="self-video" autoplay muted playsinline></video><div class="self-caption">${icon('check', 13)} Tu</div></div>${state.role === 'guest' ? `<div id="music-volume-wrap" class="music-box call-music-box patient-music-box hidden">${musicEqMarkup()}<div class="music-left"><div class="music-icon" id="remote-music-icon">${icon('music', 18)}</div><div><b>Som de fundo</b><small id="call-music-name">Som de fundo</small></div></div><div class="music-actions patient-music-actions"><label class="music-module-volume">${icon('sound', 17)}<input id="remote-volume" type="range" min="0" max="100" value="70" aria-label="Volume do som de fundo"><b id="vol-number">70%</b></label></div></div>` : ''}`);
   if (state.role === 'guest') {
     $('.preview-top').innerHTML = `<span class="patient-video-brand">Face<span class="brand-accent">to</span>ear</span>`;
     $('#self-tile')?.insertAdjacentHTML('beforeend', `<div class="self-camera-placeholder" aria-hidden="true">${icon('cameraOff', 30)}</div>`);
@@ -1021,7 +1021,7 @@ async function startCall() {
 
 function callView() {
   document.body.classList.remove('setup-mode');
-  shell(`<main class="call-wrap"><div class="call-topline"><div><div class="eyebrow"><span class="eyebrow-line"></span>CONSULTA PRIVADA</div><h1>Um espaço para <em>estar.</em></h1></div><div class="call-live"><span></span><b id="call-status">A preparar a tua sala…</b><small>LINK PRIVADO</small></div></div><section class="call-stage"><div class="remote-tile"><video id="remote-video" autoplay playsinline></video><div id="remote-wait" class="remote-wait"><div class="wait-orbit"><span></span></div><b>O teu espaço está pronto</b><small>Partilha o link para convidar a outra pessoa</small><button id="call-copy">${icon('copy', 15)} Copiar link</button></div><div class="tile-bottom"><span><i class="audio-dot"></i> Participante</span><span class="voice-tag">${icon('sound', 14)} voz</span></div></div><canvas id="annotation-canvas" aria-label="Área partilhada de desenho"></canvas>${state.role === 'host' ? `<div class="drawing-tools" role="toolbar" aria-label="Ferramentas de desenho"><button id="draw-pen" class="drawing-tool" aria-pressed="false" title="Lápis" aria-label="Lápis">${icon('pencil', 18)}</button><button id="draw-eraser" class="drawing-tool" title="Borracha" aria-label="Borracha">${icon('eraser', 18)}</button><input id="draw-color" class="drawing-color active drawing-color-picker" type="color" value="#ffffff" title="Escolher cor" aria-label="Cor do lápis"><button id="draw-clear" class="drawing-tool" title="Apagar tudo" aria-label="Apagar tudo">×</button></div>` : ''}<div class="self-tile"><video id="self-video" autoplay muted playsinline></video><div class="self-caption">${icon('check', 13)} Tu</div></div><div id="music-volume-wrap" class="music-volume hidden"><span class="vol-icon">${icon('music', 16)}</span><span id="call-music-name">Som de fundo</span><button id="call-music-toggle" class="call-music-toggle" type="button" title="Reproduzir música" aria-label="Reproduzir música">${icon('play', 16)}</button><input id="remote-volume" type="range" min="0" max="100" value="70" aria-label="Volume do som de fundo"><b id="vol-number">70%</b></div></section><div class="call-toolbar"><div class="call-hint"><span class="hint-spark">✳</span> Vai ao teu ritmo. Estás num espaço privado.</div><div class="call-actions"><button id="call-mic" class="call-control">${icon('mic', 19)}<span>Microfone</span></button><button id="call-cam" class="call-control">${icon('camera', 19)}<span>Câmara</span></button><button id="end-call" class="end-control">${icon('end', 18)}<span>Terminar</span></button></div><button id="call-share" class="share-call">${icon('copy', 16)} Copiar convite</button></div></main>`);
+  shell(`<main class="call-wrap"><div class="call-topline"><div><div class="eyebrow"><span class="eyebrow-line"></span>CONSULTA PRIVADA</div><h1>Um espaço para <em>estar.</em></h1></div><div class="call-live"><span></span><b id="call-status">A preparar a tua sala…</b><small>LINK PRIVADO</small></div></div><section class="call-stage"><div class="remote-tile"><video id="remote-video" autoplay playsinline></video><div id="remote-wait" class="remote-wait"><div class="wait-orbit"><span></span></div><b>O teu espaço está pronto</b><small>Partilha o link para convidar a outra pessoa</small><button id="call-copy">${icon('copy', 15)} Copiar link</button></div><div class="tile-bottom"><span><i class="audio-dot"></i> Participante</span><span class="voice-tag">${icon('sound', 14)} voz</span></div></div><canvas id="annotation-canvas" aria-label="Área partilhada de desenho"></canvas>${state.role === 'host' ? `<div class="drawing-tools" role="toolbar" aria-label="Ferramentas de desenho"><button id="draw-pen" class="drawing-tool" aria-pressed="false" title="Lápis" aria-label="Lápis">${icon('pencil', 18)}</button><button id="draw-eraser" class="drawing-tool" title="Borracha" aria-label="Borracha">${icon('eraser', 18)}</button><div class="drawing-color-group"><button id="draw-color" type="button" class="drawing-color active drawing-color-picker" style="--drawing-swatch:#ffffff" title="Escolher cor" aria-label="Cor do lápis" aria-expanded="false" aria-haspopup="dialog" aria-controls="draw-color-popup"></button><div id="draw-color-popup" class="drawing-color-popup" role="dialog" aria-label="Escolher cor do lápis" hidden><div class="drawing-picker-heading"><span>Cor do lápis</span><button type="button" id="draw-color-close" aria-label="Fechar seletor">×</button></div><div id="draw-color-field" class="drawing-color-field" tabindex="0" aria-label="Saturação e brilho, usa as setas para ajustar"><span id="draw-color-cursor" aria-hidden="true"></span></div><input id="draw-color-hue" class="drawing-color-hue" type="range" min="0" max="359" value="0" aria-label="Matiz"><div class="drawing-color-footer"><span id="draw-color-preview" class="drawing-color-preview" aria-hidden="true"></span><input id="draw-color-hex" type="text" value="#FFFFFF" maxlength="7" spellcheck="false" aria-label="Código hexadecimal da cor"><button type="button" id="draw-color-done">OK</button></div></div></div><button id="draw-clear" class="drawing-tool" title="Apagar tudo" aria-label="Apagar tudo">×</button></div>` : ''}<div class="self-tile"><video id="self-video" autoplay muted playsinline></video><div class="self-caption">${icon('check', 13)} Tu</div></div><div id="music-volume-wrap" class="music-volume hidden"><span class="vol-icon">${icon('music', 16)}</span><span id="call-music-name">Som de fundo</span><button id="call-music-toggle" class="call-music-toggle" type="button" title="Reproduzir música" aria-label="Reproduzir música">${icon('play', 16)}</button><input id="remote-volume" type="range" min="0" max="100" value="70" aria-label="Volume do som de fundo"><b id="vol-number">70%</b></div></section><div class="call-toolbar"><div class="call-hint"><span class="hint-spark">✳</span> Vai ao teu ritmo. Estás num espaço privado.</div><div class="call-actions"><button id="call-mic" class="call-control">${icon('mic', 19)}<span>Microfone</span></button><button id="call-cam" class="call-control">${icon('camera', 19)}<span>Câmara</span></button><button id="end-call" class="end-control">${icon('end', 18)}<span>Terminar</span></button></div><button id="call-share" class="share-call">${icon('copy', 16)} Copiar convite</button></div></main>`);
   $('#self-video').srcObject = state.canvas.captureStream(24); $('#self-video').play().catch(() => {});
   $('#call-copy').addEventListener('click', copyInvite); $('#call-share').addEventListener('click', copyInvite);
   $('#call-mic').setAttribute('aria-label', 'Microfone'); $('#call-mic').title = 'Microfone';
@@ -1066,6 +1066,85 @@ function callView() {
 const drawing = { color: '#ffffff', enabled: false, erase: false, strokes: [], current: null, ctx: null, width: 0, height: 0 };
 const PEN_WIDTH_RATIO = .0016;
 const ERASER_WIDTH_RATIO = .02;
+function hsvToDrawingHex(h, s, v) {
+  const c = v * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = v - c;
+  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return '#' + [r, g, b].map(n => Math.round((n + m) * 255).toString(16).padStart(2, '0')).join('');
+}
+function drawingHexToHsv(hex) {
+  const [r, g, b] = hex.slice(1).match(/../g).map(n => parseInt(n, 16) / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  let h = d === 0 ? 0 : max === r ? 60 * (((g - b) / d) % 6) : max === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4);
+  if (h < 0) h += 360;
+  return { h, s: max === 0 ? 0 : d / max, v: max };
+}
+function setupDrawingColorPicker() {
+  const button = $('#draw-color'), popup = $('#draw-color-popup'), field = $('#draw-color-field');
+  const cursor = $('#draw-color-cursor'), hue = $('#draw-color-hue'), hex = $('#draw-color-hex'), preview = $('#draw-color-preview');
+  if (!button || !popup || !field || !cursor || !hue || !hex || !preview) return;
+  let { h, s, v } = drawingHexToHsv(drawing.color);
+  let dragging = null;
+  const clamp = n => Math.max(0, Math.min(1, n));
+  const render = () => {
+    drawing.color = hsvToDrawingHex(h, s, v);
+    button.style.setProperty('--drawing-swatch', drawing.color);
+    preview.style.backgroundColor = drawing.color;
+    field.style.setProperty('--picker-hue', 'hsl(' + h + ', 100%, 50%)');
+    cursor.style.left = (s * 100) + '%';
+    cursor.style.top = ((1 - v) * 100) + '%';
+    hue.value = String(Math.min(359, Math.round(h)));
+    hex.value = drawing.color.toUpperCase();
+  };
+  const open = () => {
+    popup.hidden = false;
+    button.setAttribute('aria-expanded', 'true');
+    field.focus({ preventScroll: true });
+  };
+  const close = (focusButton = false) => {
+    popup.hidden = true;
+    button.setAttribute('aria-expanded', 'false');
+    if (focusButton) button.focus({ preventScroll: true });
+  };
+  const pointColor = e => {
+    const rect = field.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    s = clamp((e.clientX - rect.left) / rect.width);
+    v = 1 - clamp((e.clientY - rect.top) / rect.height);
+    render();
+  };
+  button.addEventListener('click', () => popup.hidden ? open() : close());
+  $('#draw-color-close')?.addEventListener('click', () => close(true));
+  $('#draw-color-done')?.addEventListener('click', () => close(true));
+  document.addEventListener('pointerdown', e => {
+    if (!popup.hidden && !popup.contains(e.target) && !button.contains(e.target)) close();
+  });
+  document.addEventListener('keydown', e => {
+    if (!popup.hidden && e.key === 'Escape') { e.preventDefault(); close(true); }
+  });
+  hue.addEventListener('input', () => { h = Number(hue.value); render(); });
+  field.addEventListener('pointerdown', e => {
+    e.preventDefault(); dragging = e.pointerId; field.setPointerCapture?.(e.pointerId); pointColor(e);
+  });
+  field.addEventListener('pointermove', e => { if (dragging === e.pointerId) pointColor(e); });
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) field.addEventListener(event, () => { dragging = null; });
+  field.addEventListener('keydown', e => {
+    const step = e.shiftKey ? .05 : .01;
+    if (e.key === 'ArrowLeft') s = clamp(s - step);
+    else if (e.key === 'ArrowRight') s = clamp(s + step);
+    else if (e.key === 'ArrowUp') v = clamp(v + step);
+    else if (e.key === 'ArrowDown') v = clamp(v - step);
+    else return;
+    e.preventDefault(); render();
+  });
+  const applyHex = () => {
+    const raw = hex.value.trim().replace(/^#/, '');
+    if (/^[0-9a-f]{6}$/i.test(raw)) ({ h, s, v } = drawingHexToHsv('#' + raw));
+    render();
+  };
+  hex.addEventListener('change', applyHex);
+  hex.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyHex(); close(true); } });
+  render();
+}
 function setupDrawing() {
   const canvas = $('#annotation-canvas');
   if (!canvas) return;
@@ -1106,10 +1185,7 @@ function setupDrawing() {
     drawing.current = null;
     syncTools();
   });
-  const colorPicker = $('#draw-color');
-  const updateColor = () => { drawing.color = colorPicker.value; };
-  colorPicker.addEventListener('input', updateColor);
-  colorPicker.addEventListener('change', updateColor);
+  setupDrawingColorPicker();
   $('#draw-clear').addEventListener('click', () => {
     drawing.strokes = []; drawing.current = null; redrawDrawing(); sendAnnotation({ type: 'clear' });
   });
@@ -1246,6 +1322,7 @@ async function copyInvite() {
 }
 
 setupView();
+
 
 
 
