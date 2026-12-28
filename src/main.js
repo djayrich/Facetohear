@@ -49,7 +49,7 @@ const requestedRoom = new URLSearchParams(location.search).get('room');
 const isGuestInvite = new URLSearchParams(location.search).get('join') === '1';
 const isPatientPreview = import.meta.env.DEV && new URLSearchParams(location.search).get('patient-preview') === '1' && !navigator.mediaDevices?.getUserMedia;
 const ownedRoom = sessionStorage.getItem('facetoear-host-room');
-  const state = { localStream: null, processedStream: null, remoteStream: null, remoteVideoStream: null, remoteCameraEnabled: false, remoteParticipantPresent: false, remoteAudioPlayers: [], remoteMusicPlaying: false, pc: null, ws: null, videoSender: null, voiceSender: null, room: requestedRoom, musicFile: null, musicUrl: null, audio: null, musicVersion: 0, musicTitle: '', musicFlowerIcon: '', micEnabled: true, camEnabled: true, joined: false, callStarted: false, patientPreview: isPatientPreview, role: (isGuestInvite || isPatientPreview) && requestedRoom !== ownedRoom ? 'guest' : 'host', micDevice: '', camDevice: '' };
+  const state = { localStream: null, processedStream: null, remoteStream: null, remoteVideoStream: null, remoteCameraEnabled: false, remoteParticipantPresent: false, remoteAudioPlayers: [], remoteMusicPlaying: false, pc: null, ws: null, videoSender: null, voiceSender: null, room: requestedRoom, musicFile: null, musicUrl: null, audio: null, musicVersion: 0, musicTitle: '', musicFlowerIcon: '', micEnabled: true, camEnabled: true, joined: false, callStarted: false, patientPreview: isPatientPreview, role: (isGuestInvite || isPatientPreview) && requestedRoom !== ownedRoom ? 'guest' : 'host' };
 const configuredShareOrigin = import.meta.env.VITE_PUBLIC_SHARE_ORIGIN?.replace(/\/+$/, '');
 const app = document.querySelector('#app');
 document.addEventListener('pointerdown', resumeBlockedRemoteVoice, true);
@@ -79,12 +79,6 @@ function inviteUrl() {
 let brandPositionFrame = 0;
 let brandLayoutObserver;
 function brandTargetTop(brand, video) {
-  // For the host, align the wordmark with the actual refresh control across viewport sizes.
-  const refresh = state.role === 'host' && $('#refresh-devices');
-  if (refresh) {
-    const rect = refresh.getBoundingClientRect();
-    if (rect.height > 0) return rect.top + rect.height / 2;
-  }
   const videoTop = video?.getBoundingClientRect().top || 0;
   const browserChromeOffset = Math.min(40, window.innerHeight * .06);
   return Math.max(brand.offsetHeight / 2 + 12, videoTop / 2 - browserChromeOffset);
@@ -162,8 +156,7 @@ function setupView() {
   const joining = state.role === 'guest';
   shell(`<main class="setup-wrap ${joining ? 'join-wrap' : ''}">
     <section class="setup-card"><div class="card-head"></div>
-      <div class="device-row"><label>${icon('mic', 14)}<span>Microfone</span><select id="mic-device"><option value="">A selecionar…</option></select>${icon('chevron', 13)}</label><label>${icon('camera', 14)}<span>Câmara</span><select id="cam-device"><option value="">A selecionar…</option></select>${icon('chevron', 13)}</label></div>
-      <div class="camera-layout"><div class="preview-wrap"><video id="preview" autoplay playsinline muted></video><div class="preview-gradient"></div><div id="preview-state" class="preview-state"><div class="cam-icon">${icon('camera', 24)}</div><span>Ativa a tua câmara para começar</span><button class="text-action" id="enable-media">ativar câmara e microfone ${icon('arrow', 13)}</button></div><div class="preview-top"><button class="flip-btn" id="refresh-devices" title="Atualizar dispositivos" aria-label="Atualizar dispositivos">↻</button></div><div class="preview-bottom"><span class="preview-name">A tua pré-visualização</span><div class="preview-controls"><button id="mic-toggle" class="round-control" title="Microfone">${icon('mic', 17)}</button><button id="cam-toggle" class="round-control" title="Câmara">${icon('camera', 17)}</button></div></div></div></div>
+      <div class="camera-layout"><div class="preview-wrap"><video id="preview" autoplay playsinline muted></video><div class="preview-gradient"></div><div id="preview-state" class="preview-state"><div class="cam-icon">${icon('camera', 24)}</div><span>Ativa a tua câmara para começar</span><button class="text-action media-enable-button" id="enable-media">Ligar câmara e microfone ${icon('arrow', 13)}</button></div><div class="preview-top"></div><div class="preview-bottom"><span class="preview-name">A tua pré-visualização</span><div class="preview-controls"><button id="mic-toggle" class="round-control" title="Microfone">${icon('mic', 17)}</button><button id="cam-toggle" class="round-control" title="Câmara">${icon('camera', 17)}</button></div></div></div></div>
     </section>
   </main>`);
   if (state.patientPreview) $('#preview-state').innerHTML = `<div class="cam-icon">${icon('camera', 24)}</div><span>A ligar à chamada…</span>`;
@@ -192,13 +185,13 @@ function setupView() {
 }
 
 const $ = s => document.querySelector(s);
-async function initMedia(micDevice = state.micDevice, camDevice = state.camDevice) {
-  if (!navigator.mediaDevices?.getUserMedia) return;
+async function initMedia() {
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error('A câmara e o microfone não estão disponíveis neste contexto.');
   state.localStream?.getTracks().forEach(t => t.stop());
   const wantMic = state.micEnabled;
   const wantCamera = state.camEnabled;
-  const audio = { ...(micDevice ? { deviceId: { exact: micDevice } } : {}), echoCancellation: true, noiseSuppression: true, autoGainControl: true };
-  const video = { ...(camDevice ? { deviceId: { exact: camDevice } } : { facingMode: 'user' }), width: { ideal: 1280 }, height: { ideal: 720 } };
+  const audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+  const video = { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } };
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio, video });
@@ -215,17 +208,12 @@ async function initMedia(micDevice = state.micDevice, camDevice = state.camDevic
   state.camEnabled = Boolean(videoTrack) && wantCamera;
   audioTrack && (audioTrack.enabled = state.micEnabled);
   videoTrack && (videoTrack.enabled = state.camEnabled);
-  state.micDevice = micDevice || audioTrack?.getSettings().deviceId || '';
-  state.camDevice = camDevice || videoTrack?.getSettings().deviceId || '';
   state.localStream = stream;
-  const missingDevices = [...(!audioTrack ? ['microfone'] : []), ...(!videoTrack ? ['câmara'] : [])];
-  setMediaDeviceFallback(missingDevices);
   state.denoisePrevious = null;
   const preview = $('#preview'); if (preview) { preview.srcObject = state.previewStream || stream; preview.play().catch(() => {}); $('#preview-state')?.classList.add('gone'); }
   $('#start-call') && ($('#start-call').disabled = state.role !== 'guest' && !state.room);
   $('#enable-media')?.addEventListener('click', () => initMedia().catch(showMediaError));
   syncMediaButtons();
-  syncDeviceOptions();
   if (audioTrack) setupMicMeter(stream);
   // The patient has no camera adjustment controls in the call; send the native camera
   // rather than relying on canvas capture (which can stall on mobile browsers).
@@ -291,30 +279,16 @@ function setupMicMeter(stream) {
     state.meterFrame = requestAnimationFrame(tick);
   } catch (error) { console.warn('O indicador de nível do microfone não ficou disponível.', error); }
 }
-async function syncDeviceOptions() {
-  if (!navigator.mediaDevices?.enumerateDevices) return;
-  const devices = await navigator.mediaDevices.enumerateDevices();
-  for (const [kind, id] of [['audioinput', 'mic-device'], ['videoinput', 'cam-device']]) {
-    const select = $(`#${id}`); if (!select) continue;
-    const selected = kind === 'audioinput' ? state.micDevice : state.camDevice;
-    const options = devices.filter(d => d.kind === kind).map((d, i) => `<option value="${d.deviceId}" ${d.deviceId === selected ? 'selected' : ''}>${escapeText(d.label || `${kind === 'audioinput' ? 'Microfone' : 'Câmara'} ${i + 1}`)}</option>`).join('');
-    select.innerHTML = options || '<option value="">Dispositivo indisponível</option>';
-  }
-}
-function escapeText(value) { const el = document.createElement('span'); el.textContent = value; return el.innerHTML; }
-function setMediaDeviceFallback(missing = []) {
-  const row = $('.device-row');
-  if (!row) return;
-  row.classList.toggle('needs-config', missing.length > 0);
-  if (missing.length === 2) row.dataset.issue = 'Não foi possível ativar o microfone nem a câmara. Escolhe as origens.';
-  else if (missing.length) row.dataset.issue = `Não foi possível ativar ${missing[0] === 'microfone' ? 'o microfone' : 'a câmara'}. Escolhe outra origem.`;
-  else delete row.dataset.issue;
-}
 function showMediaError() {
-  setMediaDeviceFallback(['microfone', 'câmara']);
-  syncDeviceOptions().catch(() => {});
   const e = $('#preview-state');
-  if (e) { e.classList.remove('gone'); e.querySelector('span').textContent = 'Permite o acesso ou escolhe os dispositivos abaixo'; }
+  if (e) {
+    e.classList.remove('gone');
+    const message = !window.isSecureContext
+      ? 'Para ativar a câmara e o microfone, abre esta página por HTTPS.'
+      : 'Permite o acesso à câmara e ao microfone nas definições do browser.';
+    const status = e.querySelector('span');
+    if (status) status.textContent = message;
+  }
   const retry = $('#enable-media');
   if (retry) retry.innerHTML = `tentar novamente ${icon('arrow', 13)}`;
   finishInitialLoading();
@@ -429,6 +403,34 @@ function syncSelfPreviewTile() {
   tile.classList.toggle('camera-placeholder', !hasCameraImage);
   if (stream) video.play().catch(() => {});
 }
+function syncRemotePortraitLayout() {
+  const video = $('#remote-video');
+  const parent = video?.parentElement;
+  if (!video || !parent) return;
+  if (video.dataset.layoutEventsBound !== 'true') {
+    video.dataset.layoutEventsBound = 'true';
+    video.addEventListener('resize', syncRemotePortraitLayout);
+    window.addEventListener('resize', syncRemotePortraitLayout);
+  }
+  const portraitDesktop = state.role === 'host' && window.matchMedia('(min-width: 701px)').matches && video.videoWidth > 0 && video.videoHeight / video.videoWidth >= 1.45;
+  parent.classList.toggle('remote-portrait-layout', portraitDesktop);
+  let backdrop = parent.querySelector(':scope > .remote-video-backdrop');
+  if (!portraitDesktop) {
+    backdrop?.remove();
+    return;
+  }
+  if (!backdrop) {
+    backdrop = document.createElement('video');
+    backdrop.className = 'remote-video-backdrop';
+    backdrop.autoplay = true;
+    backdrop.muted = true;
+    backdrop.playsInline = true;
+    parent.insertBefore(backdrop, video);
+  }
+  if (backdrop.srcObject !== video.srcObject) backdrop.srcObject = video.srcObject;
+  backdrop.play().catch(() => {});
+}
+
 function showRemoteParticipantVideo() {
   if (!state.remoteCameraEnabled || !state.remoteVideoStream) return;
   const video = $('#remote-video');
@@ -440,6 +442,7 @@ function showRemoteParticipantVideo() {
   video.muted = true;
   if (video.srcObject !== state.remoteVideoStream) video.srcObject = state.remoteVideoStream;
   video.classList.add('connected');
+  syncRemotePortraitLayout();
   video.play().catch(() => {});
   $('#preview')?.classList.add('local-preview-hidden');
   $('#preview-state')?.classList.add('gone');
@@ -735,8 +738,28 @@ function activateInCallUI() {
   const preview = $('.preview-wrap');
   if (!preview || preview.classList.contains('in-call')) return;
   document.body.classList.add('call-live-mode');
+  document.body.classList.remove('mobile-session-compact');
   document.body.classList.toggle('patient-call-mode', state.role === 'guest');
   preview.classList.add('in-call');
+  if (window.matchMedia('(max-width: 700px) and (pointer: coarse)').matches) {
+    let touchStart = null;
+    preview.addEventListener('touchstart', event => {
+      const touch = event.touches[0];
+      touchStart = touch ? { x: touch.clientX, y: touch.clientY } : null;
+    }, { passive: true });
+    preview.addEventListener('touchend', event => {
+      const touch = event.changedTouches[0];
+      if (!touch || !touchStart) return;
+      const deltaX = touch.clientX - touchStart.x;
+      const deltaY = touch.clientY - touchStart.y;
+      touchStart = null;
+      if (Math.abs(deltaY) < 48 || Math.abs(deltaX) > Math.abs(deltaY) * .8) return;
+      const compactMode = deltaY > 0;
+      preview.classList.toggle('mobile-session-compact', compactMode);
+      document.body.classList.toggle('mobile-session-compact', compactMode);
+    }, { passive: true });
+    preview.addEventListener('touchcancel', () => { touchStart = null; }, { passive: true });
+  }
   const endButton = document.createElement('button');
   endButton.id = 'hangup-call'; endButton.className = 'round-control end-preview-control';
   endButton.title = 'Terminar chamada'; endButton.setAttribute('aria-label', 'Terminar chamada'); endButton.innerHTML = icon('end', 18);
@@ -844,9 +867,6 @@ async function toggleCallMusic() {
 }
 function bindSetup() {
   $('#enable-media')?.addEventListener('click', () => initMedia().catch(showMediaError));
-  $('#refresh-devices')?.addEventListener('click', () => initMedia().catch(showMediaError));
-  $('#mic-device')?.addEventListener('change', e => { state.micDevice = e.target.value; initMedia(state.micDevice, state.camDevice).catch(showMediaError); });
-  $('#cam-device')?.addEventListener('change', e => { state.camDevice = e.target.value; initMedia(state.micDevice, state.camDevice).catch(showMediaError); });
   $('#mic-toggle')?.addEventListener('click', () => { state.micEnabled = !state.micEnabled; state.localStream?.getAudioTracks().forEach(t => t.enabled = state.micEnabled); state.meterContext?.resume().catch(() => {}); syncMediaButtons(); });
   $('#cam-toggle')?.addEventListener('click', () => setCameraEnabled(!state.camEnabled));
   $('#generate-ambience')?.addEventListener('click', () => { generateAmbientMusic(); toggleMusicPreview(); });

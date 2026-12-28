@@ -1,0 +1,283 @@
+diff --git a/src/main.js b/src/main.js
+index 31e304e..83177dc 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -49,7 +49,7 @@ const requestedRoom = new URLSearchParams(location.search).get('room');
+ const isGuestInvite = new URLSearchParams(location.search).get('join') === '1';
+ const isPatientPreview = import.meta.env.DEV && new URLSearchParams(location.search).get('patient-preview') === '1' && !navigator.mediaDevices?.getUserMedia;
+ const ownedRoom = sessionStorage.getItem('facetoear-host-room');
+-  const state = { localStream: null, processedStream: null, remoteStream: null, remoteVideoStream: null, remoteCameraEnabled: false, remoteParticipantPresent: false, remoteAudioPlayers: [], remoteMusicPlaying: false, pc: null, ws: null, videoSender: null, voiceSender: null, room: requestedRoom, musicFile: null, musicUrl: null, audio: null, musicVersion: 0, musicTitle: '', musicFlowerIcon: '', micEnabled: true, camEnabled: true, joined: false, callStarted: false, patientPreview: isPatientPreview, role: (isGuestInvite || isPatientPreview) && requestedRoom !== ownedRoom ? 'guest' : 'host', micDevice: '', camDevice: '' };
++  const state = { localStream: null, processedStream: null, remoteStream: null, remoteVideoStream: null, remoteCameraEnabled: false, remoteParticipantPresent: false, remoteAudioPlayers: [], remoteMusicPlaying: false, pc: null, ws: null, videoSender: null, voiceSender: null, room: requestedRoom, musicFile: null, musicUrl: null, audio: null, musicVersion: 0, musicTitle: '', musicFlowerIcon: '', micEnabled: true, camEnabled: true, joined: false, callStarted: false, patientPreview: isPatientPreview, role: (isGuestInvite || isPatientPreview) && requestedRoom !== ownedRoom ? 'guest' : 'host' };
+ const configuredShareOrigin = import.meta.env.VITE_PUBLIC_SHARE_ORIGIN?.replace(/\/+$/, '');
+ const app = document.querySelector('#app');
+ document.addEventListener('pointerdown', resumeBlockedRemoteVoice, true);
+@@ -79,12 +79,6 @@ function inviteUrl() {
+ let brandPositionFrame = 0;
+ let brandLayoutObserver;
+ function brandTargetTop(brand, video) {
+-  // For the host, align the wordmark with the actual refresh control across viewport sizes.
+-  const refresh = state.role === 'host' && $('#refresh-devices');
+-  if (refresh) {
+-    const rect = refresh.getBoundingClientRect();
+-    if (rect.height > 0) return rect.top + rect.height / 2;
+-  }
+   const videoTop = video?.getBoundingClientRect().top || 0;
+   const browserChromeOffset = Math.min(40, window.innerHeight * .06);
+   return Math.max(brand.offsetHeight / 2 + 12, videoTop / 2 - browserChromeOffset);
+@@ -162,8 +156,7 @@ function setupView() {
+   const joining = state.role === 'guest';
+   shell(`<main class="setup-wrap ${joining ? 'join-wrap' : ''}">
+     <section class="setup-card"><div class="card-head"></div>
+-      <div class="device-row"><label>${icon('mic', 14)}<span>Microfone</span><select id="mic-device"><option value="">A selecionar…</option></select>${icon('chevron', 13)}</label><label>${icon('camera', 14)}<span>Câmara</span><select id="cam-device"><option value="">A selecionar…</option></select>${icon('chevron', 13)}</label></div>
+-      <div class="camera-layout"><div class="preview-wrap"><video id="preview" autoplay playsinline muted></video><div class="preview-gradient"></div><div id="preview-state" class="preview-state"><div class="cam-icon">${icon('camera', 24)}</div><span>Ativa a tua câmara para começar</span><button class="text-action" id="enable-media">ativar câmara e microfone ${icon('arrow', 13)}</button></div><div class="preview-top"><button class="flip-btn" id="refresh-devices" title="Atualizar dispositivos" aria-label="Atualizar dispositivos">↻</button></div><div class="preview-bottom"><span class="preview-name">A tua pré-visualização</span><div class="preview-controls"><button id="mic-toggle" class="round-control" title="Microfone">${icon('mic', 17)}</button><button id="cam-toggle" class="round-control" title="Câmara">${icon('camera', 17)}</button></div></div></div></div>
++      <div class="camera-layout"><div class="preview-wrap"><video id="preview" autoplay playsinline muted></video><div class="preview-gradient"></div><div id="preview-state" class="preview-state"><div class="cam-icon">${icon('camera', 24)}</div><span>Ativa a tua câmara para começar</span><button class="text-action media-enable-button" id="enable-media">Ligar câmara e microfone ${icon('arrow', 13)}</button></div><div class="preview-top"></div><div class="preview-bottom"><span class="preview-name">A tua pré-visualização</span><div class="preview-controls"><button id="mic-toggle" class="round-control" title="Microfone">${icon('mic', 17)}</button><button id="cam-toggle" class="round-control" title="Câmara">${icon('camera', 17)}</button></div></div></div></div>
+     </section>
+   </main>`);
+   if (state.patientPreview) $('#preview-state').innerHTML = `<div class="cam-icon">${icon('camera', 24)}</div><span>A ligar à chamada…</span>`;
+@@ -192,13 +185,13 @@ function setupView() {
+ }
+ 
+ const $ = s => document.querySelector(s);
+-async function initMedia(micDevice = state.micDevice, camDevice = state.camDevice) {
+-  if (!navigator.mediaDevices?.getUserMedia) return;
++async function initMedia() {
++  if (!navigator.mediaDevices?.getUserMedia) throw new Error('A câmara e o microfone não estão disponíveis neste contexto.');
+   state.localStream?.getTracks().forEach(t => t.stop());
+   const wantMic = state.micEnabled;
+   const wantCamera = state.camEnabled;
+-  const audio = { ...(micDevice ? { deviceId: { exact: micDevice } } : {}), echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+-  const video = { ...(camDevice ? { deviceId: { exact: camDevice } } : { facingMode: 'user' }), width: { ideal: 1280 }, height: { ideal: 720 } };
++  const audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
++  const video = { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } };
+   let stream;
+   try {
+     stream = await navigator.mediaDevices.getUserMedia({ audio, video });
+@@ -215,17 +208,12 @@ async function initMedia(micDevice = state.micDevice, camDevice = state.camDevic
+   state.camEnabled = Boolean(videoTrack) && wantCamera;
+   audioTrack && (audioTrack.enabled = state.micEnabled);
+   videoTrack && (videoTrack.enabled = state.camEnabled);
+-  state.micDevice = micDevice || audioTrack?.getSettings().deviceId || '';
+-  state.camDevice = camDevice || videoTrack?.getSettings().deviceId || '';
+   state.localStream = stream;
+-  const missingDevices = [...(!audioTrack ? ['microfone'] : []), ...(!videoTrack ? ['câmara'] : [])];
+-  setMediaDeviceFallback(missingDevices);
+   state.denoisePrevious = null;
+   const preview = $('#preview'); if (preview) { preview.srcObject = state.previewStream || stream; preview.play().catch(() => {}); $('#preview-state')?.classList.add('gone'); }
+   $('#start-call') && ($('#start-call').disabled = state.role !== 'guest' && !state.room);
+   $('#enable-media')?.addEventListener('click', () => initMedia().catch(showMediaError));
+   syncMediaButtons();
+-  syncDeviceOptions();
+   if (audioTrack) setupMicMeter(stream);
+   // The patient has no camera adjustment controls in the call; send the native camera
+   // rather than relying on canvas capture (which can stall on mobile browsers).
+@@ -291,30 +279,16 @@ function setupMicMeter(stream) {
+     state.meterFrame = requestAnimationFrame(tick);
+   } catch (error) { console.warn('O indicador de nível do microfone não ficou disponível.', error); }
+ }
+-async function syncDeviceOptions() {
+-  if (!navigator.mediaDevices?.enumerateDevices) return;
+-  const devices = await navigator.mediaDevices.enumerateDevices();
+-  for (const [kind, id] of [['audioinput', 'mic-device'], ['videoinput', 'cam-device']]) {
+-    const select = $(`#${id}`); if (!select) continue;
+-    const selected = kind === 'audioinput' ? state.micDevice : state.camDevice;
+-    const options = devices.filter(d => d.kind === kind).map((d, i) => `<option value="${d.deviceId}" ${d.deviceId === selected ? 'selected' : ''}>${escapeText(d.label || `${kind === 'audioinput' ? 'Microfone' : 'Câmara'} ${i + 1}`)}</option>`).join('');
+-    select.innerHTML = options || '<option value="">Dispositivo indisponível</option>';
+-  }
+-}
+-function escapeText(value) { const el = document.createElement('span'); el.textContent = value; return el.innerHTML; }
+-function setMediaDeviceFallback(missing = []) {
+-  const row = $('.device-row');
+-  if (!row) return;
+-  row.classList.toggle('needs-config', missing.length > 0);
+-  if (missing.length === 2) row.dataset.issue = 'Não foi possível ativar o microfone nem a câmara. Escolhe as origens.';
+-  else if (missing.length) row.dataset.issue = `Não foi possível ativar ${missing[0] === 'microfone' ? 'o microfone' : 'a câmara'}. Escolhe outra origem.`;
+-  else delete row.dataset.issue;
+-}
+ function showMediaError() {
+-  setMediaDeviceFallback(['microfone', 'câmara']);
+-  syncDeviceOptions().catch(() => {});
+   const e = $('#preview-state');
+-  if (e) { e.classList.remove('gone'); e.querySelector('span').textContent = 'Permite o acesso ou escolhe os dispositivos abaixo'; }
++  if (e) {
++    e.classList.remove('gone');
++    const message = !window.isSecureContext
++      ? 'Para ativar a câmara e o microfone, abre esta página por HTTPS.'
++      : 'Permite o acesso à câmara e ao microfone nas definições do browser.';
++    const status = e.querySelector('span');
++    if (status) status.textContent = message;
++  }
+   const retry = $('#enable-media');
+   if (retry) retry.innerHTML = `tentar novamente ${icon('arrow', 13)}`;
+   finishInitialLoading();
+@@ -429,6 +403,34 @@ function syncSelfPreviewTile() {
+   tile.classList.toggle('camera-placeholder', !hasCameraImage);
+   if (stream) video.play().catch(() => {});
+ }
++function syncRemotePortraitLayout() {
++  const video = $('#remote-video');
++  const parent = video?.parentElement;
++  if (!video || !parent) return;
++  if (video.dataset.layoutEventsBound !== 'true') {
++    video.dataset.layoutEventsBound = 'true';
++    video.addEventListener('resize', syncRemotePortraitLayout);
++    window.addEventListener('resize', syncRemotePortraitLayout);
++  }
++  const portraitDesktop = state.role === 'host' && window.matchMedia('(min-width: 701px)').matches && video.videoWidth > 0 && video.videoHeight / video.videoWidth >= 1.45;
++  parent.classList.toggle('remote-portrait-layout', portraitDesktop);
++  let backdrop = parent.querySelector(':scope > .remote-video-backdrop');
++  if (!portraitDesktop) {
++    backdrop?.remove();
++    return;
++  }
++  if (!backdrop) {
++    backdrop = document.createElement('video');
++    backdrop.className = 'remote-video-backdrop';
++    backdrop.autoplay = true;
++    backdrop.muted = true;
++    backdrop.playsInline = true;
++    parent.insertBefore(backdrop, video);
++  }
++  if (backdrop.srcObject !== video.srcObject) backdrop.srcObject = video.srcObject;
++  backdrop.play().catch(() => {});
++}
++
+ function showRemoteParticipantVideo() {
+   if (!state.remoteCameraEnabled || !state.remoteVideoStream) return;
+   const video = $('#remote-video');
+@@ -440,6 +442,7 @@ function showRemoteParticipantVideo() {
+   video.muted = true;
+   if (video.srcObject !== state.remoteVideoStream) video.srcObject = state.remoteVideoStream;
+   video.classList.add('connected');
++  syncRemotePortraitLayout();
+   video.play().catch(() => {});
+   $('#preview')?.classList.add('local-preview-hidden');
+   $('#preview-state')?.classList.add('gone');
+@@ -735,8 +738,28 @@ function activateInCallUI() {
+   const preview = $('.preview-wrap');
+   if (!preview || preview.classList.contains('in-call')) return;
+   document.body.classList.add('call-live-mode');
++  document.body.classList.remove('mobile-session-compact');
+   document.body.classList.toggle('patient-call-mode', state.role === 'guest');
+   preview.classList.add('in-call');
++  if (window.matchMedia('(max-width: 700px) and (pointer: coarse)').matches) {
++    let touchStart = null;
++    preview.addEventListener('touchstart', event => {
++      const touch = event.touches[0];
++      touchStart = touch ? { x: touch.clientX, y: touch.clientY } : null;
++    }, { passive: true });
++    preview.addEventListener('touchend', event => {
++      const touch = event.changedTouches[0];
++      if (!touch || !touchStart) return;
++      const deltaX = touch.clientX - touchStart.x;
++      const deltaY = touch.clientY - touchStart.y;
++      touchStart = null;
++      if (Math.abs(deltaY) < 48 || Math.abs(deltaX) > Math.abs(deltaY) * .8) return;
++      const compactMode = deltaY > 0;
++      preview.classList.toggle('mobile-session-compact', compactMode);
++      document.body.classList.toggle('mobile-session-compact', compactMode);
++    }, { passive: true });
++    preview.addEventListener('touchcancel', () => { touchStart = null; }, { passive: true });
++  }
+   const endButton = document.createElement('button');
+   endButton.id = 'hangup-call'; endButton.className = 'round-control end-preview-control';
+   endButton.title = 'Terminar chamada'; endButton.setAttribute('aria-label', 'Terminar chamada'); endButton.innerHTML = icon('end', 18);
+@@ -844,9 +867,6 @@ async function toggleCallMusic() {
+ }
+ function bindSetup() {
+   $('#enable-media')?.addEventListener('click', () => initMedia().catch(showMediaError));
+-  $('#refresh-devices')?.addEventListener('click', () => initMedia().catch(showMediaError));
+-  $('#mic-device')?.addEventListener('change', e => { state.micDevice = e.target.value; initMedia(state.micDevice, state.camDevice).catch(showMediaError); });
+-  $('#cam-device')?.addEventListener('change', e => { state.camDevice = e.target.value; initMedia(state.micDevice, state.camDevice).catch(showMediaError); });
+   $('#mic-toggle')?.addEventListener('click', () => { state.micEnabled = !state.micEnabled; state.localStream?.getAudioTracks().forEach(t => t.enabled = state.micEnabled); state.meterContext?.resume().catch(() => {}); syncMediaButtons(); });
+   $('#cam-toggle')?.addEventListener('click', () => setCameraEnabled(!state.camEnabled));
+   $('#generate-ambience')?.addEventListener('click', () => { generateAmbientMusic(); toggleMusicPreview(); });
+diff --git a/src/style.css b/src/style.css
+index 3332c9a..3068bd7 100644
+--- a/src/style.css
++++ b/src/style.css
+@@ -393,13 +393,6 @@ body.setup-mode::before{content:"";position:fixed;z-index:0;pointer-events:none;
+ .topbar .brand{font-size:30px}
+ .patient-video-brand{font-size:clamp(24px,3.2vw,28px)}
+ @media(max-width:700px){.topbar .brand{font-size:25px}}
+-.device-row.needs-config{padding:14px 18px;border:1px solid rgba(208,180,241,.4);border-radius:20px;background:rgba(25,20,31,.94);backdrop-filter:blur(16px);box-shadow:0 12px 38px rgba(0,0,0,.32)}
+-.device-row.needs-config::after{content:attr(data-issue);grid-column:1/-1;color:#dfc8f3;font-size:12px;line-height:1.35;padding:0 4px 2px}
+-.device-row.needs-config label{padding:0 10px;background:#282132}
+-.call-live-mode .device-row.needs-config{position:fixed;top:82px;left:50%;z-index:24;display:grid!important;width:min(900px,calc(100vw - 32px));grid-template-columns:1fr 1fr;gap:8px 18px;transform:translateX(-50%)}
+-@media(max-width:700px){.call-live-mode .device-row.needs-config{top:68px;grid-template-columns:1fr;gap:3px 12px;padding:10px 14px}.device-row.needs-config::after{font-size:11px}}
+-
+-
+ /* Custom themed drop-up picker, anchored above the drawing toolbar. */
+ .drawing-color-group{position:relative;display:flex;align-items:center;flex:none}
+ .drawing-color-picker{display:block;padding:0;background:var(--drawing-swatch,#fff);cursor:pointer;flex:none}
+@@ -462,3 +455,71 @@ body.setup-mode::before{content:"";position:fixed;z-index:0;pointer-events:none;
+ .call-live-mode .setup-card>.call-music-box .music-module-volume input{width:100px}
+ @media(max-width:700px){.call-live-mode .setup-card>.call-music-box{left:50%;right:auto;width:min(420px,calc(100vw - 24px));transform:translateX(-50%);gap:8px}.call-live-mode .setup-card>.call-music-box .music-module-volume input{width:clamp(48px,16vw,70px)}.call-live-mode .setup-card>.call-music-box .music-left{gap:8px}}
+ 
++/* Keep mobile call controls visible above the music bar. */
++@media(max-width:700px){
++  .call-live-mode .setup-card>.call-music-box{transition:bottom .28s cubic-bezier(.2,.7,.25,1),opacity .24s ease}
++  .call-live-mode .setup-card>.call-music-box{left:50%;right:auto;bottom:14px;width:95vw;transform:translateX(-50%)}
++  .call-live-mode .setup-card>.call-music-box{height:60px;min-height:60px;padding:0 18px;border-radius:22px}
++  .call-live-mode .setup-card>.call-music-box .music-actions .icon-only{width:42px;height:42px}
++  .preview-wrap.in-call .preview-bottom,
++  .preview-wrap.in-call .drawing-tools{bottom:81px;opacity:1;pointer-events:auto}
++  .preview-wrap.in-call .preview-controls{gap:14px}
++  .preview-wrap.in-call .round-control{width:54px;height:54px}
++  .preview-wrap.in-call .drawing-tools{height:60px;padding:7px;gap:7px}
++  .preview-wrap.in-call .drawing-tools{width:min(282px,calc(100vw - 24px))}
++  .preview-wrap.in-call .drawing-tool{width:38px;height:38px}
++  .preview-wrap.in-call .drawing-color{width:24px;height:24px}
++  .call-live-mode .setup-card>.call-music-box{opacity:1;pointer-events:auto}
++}
++@media(max-width:480px){
++  .call-live-mode .setup-card>.call-music-box{bottom:81px}
++  .call-live-mode.mobile-session-compact .setup-card>.call-music-box{bottom:14px}
++  .preview-wrap.in-call .preview-bottom{bottom:14px}
++  .preview-wrap.in-call .preview-controls{left:50%;right:auto;transform:translateX(-50%)}
++  .preview-wrap.in-call .drawing-tools{left:50%;right:auto;bottom:170px;width:95vw;transform:translateX(-50%)}
++}
++@media(max-width:700px){.topbar .brand{font-size:28px}}
++@media(max-width:480px){
++  .call-live-mode .setup-card>.call-music-box .music-icon,
++  .preview-wrap.in-call .patient-music-box .music-icon{display:none}
++  .call-live-mode .setup-card>.call-music-box,
++  .preview-wrap.in-call .patient-music-box{height:auto;min-height:84px;padding:8px 14px;display:grid;grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center;gap:4px}
++  .call-live-mode .setup-card>.call-music-box .music-left,
++  .preview-wrap.in-call .patient-music-box .music-left{display:flex;min-width:0;width:100%;flex:none;justify-content:center;gap:0;overflow:hidden}
++  .call-live-mode .setup-card>.call-music-box .music-left>div:last-child,
++  .preview-wrap.in-call .patient-music-box .music-left>div:last-child{display:flex;align-items:baseline;justify-content:center;gap:8px;width:100%;min-width:0;overflow:hidden}
++  .call-live-mode .setup-card>.call-music-box .music-left b,
++  .preview-wrap.in-call .patient-music-box .music-left b{display:block;flex:none;white-space:nowrap}
++  .call-live-mode .setup-card>.call-music-box .music-left small,
++  .preview-wrap.in-call .patient-music-box .music-left small{display:block;flex:none;width:auto;min-width:0;max-width:58vw;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;animation:none}
++  .call-live-mode .setup-card>.call-music-box .music-actions,
++  .preview-wrap.in-call .patient-music-box .music-actions{width:100%;justify-content:center;gap:8px}
++  .call-live-mode .setup-card>.call-music-box .music-module-volume,
++  .preview-wrap.in-call .patient-music-box .music-module-volume{flex:1;min-width:0;justify-content:center;margin:0;gap:8px}
++  .call-live-mode .setup-card>.call-music-box .music-module-volume input,
++  .preview-wrap.in-call .patient-music-box .music-module-volume input{width:clamp(90px,31vw,160px);max-width:42vw}
++}
++.preview-wrap.in-call .preview-controls,
++.preview-wrap.in-call .drawing-tools{transition:opacity .24s ease,translate .28s cubic-bezier(.2,.7,.25,1)}
++.preview-wrap.in-call.mobile-session-compact .preview-controls,
++.preview-wrap.in-call.mobile-session-compact .drawing-tools{opacity:0;pointer-events:none;translate:0 12px}
++@media(prefers-reduced-motion:reduce){.preview-wrap.in-call .preview-controls,.preview-wrap.in-call .drawing-tools,.call-live-mode .setup-card>.call-music-box{transition-duration:.01ms}}
++.remote-video-backdrop{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;transform:scale(1.08);filter:blur(32px) brightness(.42) saturate(.82);pointer-events:none}
++.preview-wrap.in-call.remote-portrait-layout>#remote-video,.remote-tile.remote-portrait-layout>#remote-video{position:absolute;inset:auto;top:50%;left:50%;right:auto;bottom:auto;width:auto;height:100%;max-width:100%;aspect-ratio:9/16;object-fit:cover;transform:translate(-50%,-50%)}
++@media(max-width:700px){
++  .call-live-mode .preview-state{inset:auto;top:clamp(32px,calc(50% - 240px),160px);left:50%;right:auto;bottom:auto;width:min(90vw,440px);height:auto;min-height:0;padding:16px;background:transparent;transform:translateX(-50%);z-index:6}
++  .call-live-mode .preview-state>span{max-width:min(86vw,360px);text-align:center}
++  .call-live-mode .call-invite-overlay{top:calc(50% - 45px);right:0;bottom:auto;left:0;height:auto}
++  .call-live-mode .call-invite-content{gap:9px}
++}
++.preview-state .media-enable-button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 24px;border:0;border-radius:999px;background:rgba(30,23,37,.9);backdrop-filter:blur(12px);color:#e5cff9;font:inherit;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 8px 28px #0004;transition:background .16s ease,transform .16s ease}
++.preview-state .media-enable-button:hover{background:rgba(55,40,67,.96);transform:translateY(-1px)}
++.preview-state .media-enable-button svg{flex:none}
++@media(max-width:700px){.preview-state .media-enable-button{min-height:48px;padding:0 19px;font-size:13px}}
++.call-live-mode .call-invite-overlay button,
++.call-live-mode .preview-state .media-enable-button{min-height:60px;padding:0 28px;border:0;background:#6f4f8d;color:#fff;font-size:16px;box-shadow:0 10px 32px #0008}
++.call-live-mode .call-invite-overlay button:hover,
++.call-live-mode .preview-state .media-enable-button:hover{background:#805da0;box-shadow:0 12px 36px #0009}
++.call-live-mode .preview-state .cam-icon{background:transparent;box-shadow:none}
++@media(max-width:700px){.call-live-mode .call-invite-overlay button,.call-live-mode .preview-state .media-enable-button{min-height:54px;padding:0 22px;font-size:14px}}
++
