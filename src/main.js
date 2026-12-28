@@ -121,7 +121,12 @@ function setupView() {
   document.fonts?.ready.then(scheduleBrandPosition);
   bindSetup();
   if (state.role === 'guest' && state.patientPreview) { state.camEnabled = false; state.micEnabled = false; startCall(); }
-  else if (state.role === 'guest') { state.camEnabled = true; state.micEnabled = true; initMedia().catch(showMediaError); startCall(); }
+  else if (state.role === 'guest') {
+    state.camEnabled = true; state.micEnabled = true;
+    // Let the patient's actual camera and microphone become available before SDP negotiation.
+    // Permission denial must not prevent receiving the host's call.
+    initMedia().catch(showMediaError).finally(startCall);
+  }
   else { createInviteLink(); initMedia().catch(showMediaError); startCall(); }
 }
 
@@ -161,7 +166,9 @@ async function initMedia(micDevice = state.micDevice, camDevice = state.camDevic
   syncMediaButtons();
   syncDeviceOptions();
   if (audioTrack) setupMicMeter(stream);
-  if (videoTrack && !state.processor) {
+  // The patient has no camera adjustment controls in the call; send the native camera
+  // rather than relying on canvas capture (which can stall on mobile browsers).
+  if (videoTrack && state.role !== 'guest' && !state.processor) {
     try { setupProcessor(); }
     catch (error) {
       console.warn('A utilizar a imagem original da câmara.', error);
@@ -333,7 +340,7 @@ function showRemoteParticipantVideo() {
   $('.call-stage')?.classList.remove('remote-camera-off');
   // Voice is played by its own audio element; muted video can autoplay on mobile.
   video.muted = true;
-  video.srcObject = state.remoteVideoStream;
+  if (video.srcObject !== state.remoteVideoStream) video.srcObject = state.remoteVideoStream;
   video.classList.add('connected');
   video.play().catch(() => {});
   $('#preview')?.classList.add('local-preview-hidden');
@@ -799,7 +806,9 @@ async function startCall() {
   try {
     const ws = await socketConnect();
     const pc = state.pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
-    state.videoSender = pc.addTransceiver('video', { direction: 'sendrecv' }).sender;
+    const patientCameraTrack = state.role === 'guest' ? state.localStream?.getVideoTracks()[0] : null;
+    // Attach the patient's camera to the transceiver before the offer/answer exchange.
+    state.videoSender = pc.addTransceiver(patientCameraTrack || 'video', { direction: 'sendrecv' }).sender;
     state.voiceSender = pc.addTransceiver('audio', { direction: 'sendrecv' }).sender;
     if (state.role === 'host') attachAnnotationChannel(pc.createDataChannel('shared-drawing'));
     pc.ondatachannel = event => {
@@ -841,7 +850,15 @@ async function startCall() {
     pc.ontrack = e => {
       // Keep video and each audio track separate, including the host's music.
       const stream = new MediaStream([e.track]);
-      if (e.track.kind === 'video') { state.remoteVideoStream = stream; showRemoteParticipantVideo(); }
+      if (e.track.kind === 'video') {
+        state.remoteVideoStream = stream;
+        // An ontrack event may precede the first decoded video frame.
+        // Retry rendering as soon as the track actually starts receiving video.
+        e.track.addEventListener('unmute', () => {
+          if (state.remoteVideoStream === stream) showRemoteParticipantVideo();
+        });
+        showRemoteParticipantVideo();
+      }
       else if (e.track.kind === 'audio') {
         const audioTransceivers = [...pc.getTransceivers()].filter(transceiver => transceiver.receiver?.track?.kind === 'audio');
         const isMusic = audioTransceivers.indexOf(e.transceiver) > 0;
