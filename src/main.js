@@ -714,7 +714,7 @@ function activateInCallUI() {
     if (state.audio) state.audio.volume = level;
     $('#vol-number').textContent = `${event.target.value}%`;
   });
-  $('#hangup-call').addEventListener('click', endCall);
+  $('#hangup-call').addEventListener('click', () => endCall());
   if (state.role === 'host') {
     $('.camera-layout')?.insertAdjacentHTML('afterend', musicModuleMarkup());
     $('#remote-volume').addEventListener('input', event => {
@@ -740,9 +740,23 @@ function activateInCallUI() {
   scheduleBrandPosition();
   finishInitialLoading();
 }
-function endCall() {
-  state.ws?.close(); state.pc?.close(); state.localStream?.getTracks().forEach(track => track.stop());
-  state.audio?.pause(); state.callMusicContext?.close().catch(() => {}); location.href = '/';
+function endCall(notifyPeer = true) {
+  if (state.endingCall) return;
+  state.endingCall = true;
+  if (notifyPeer && state.joined && state.ws?.readyState === WebSocket.OPEN) {
+    // WebSocket delivers this before the close frame; peer-left is the fallback.
+    state.ws.send(JSON.stringify({ type: 'session-ended' }));
+  }
+  state.ws?.close();
+  state.pc?.close();
+  for (const stream of [state.localStream, state.previewStream, state.processedStream, state.musicCallStream]) {
+    stream?.getTracks().forEach(track => track.stop());
+  }
+  for (const player of [state.audio, state.previewAudio, ...state.remoteAudioPlayers]) player?.pause();
+  state.callMusicContext?.close().catch(() => {});
+  cancelAnimationFrame(state.raf);
+  // Both participants return to the start as hosts, with separate new rooms.
+  location.replace('/');
 }
 function setCallMusicSource(file, autoPlay = false) {
   if (!file || !state.audio) return;
@@ -981,9 +995,9 @@ async function startCall() {
         else pendingCandidates.push(message.candidate);
       }
       if (message.type === 'full' && $('#call-status')) $('#call-status').textContent = 'Esta consulta já tem duas pessoas';
-      if (message.type === 'peer-left') {
+      if (message.type === 'session-ended' || message.type === 'peer-left') {
         pendingCandidates.length = 0;
-        if ($('#call-status')) $('#call-status').textContent = 'A outra pessoa saiu da consulta';
+        endCall(false);
       }
     };
     let signalQueue = Promise.resolve();
@@ -1041,7 +1055,7 @@ function callView() {
   });
   $('#call-mic').addEventListener('click', e => { state.micEnabled = !state.micEnabled; state.localStream?.getAudioTracks().forEach(t => t.enabled = state.micEnabled); state.meterContext?.resume().catch(() => {}); e.currentTarget.classList.toggle('muted', !state.micEnabled); });
   $('#call-cam').addEventListener('click', () => setCameraEnabled(!state.camEnabled));
-  $('#end-call').addEventListener('click', () => { state.ws?.close(); state.pc?.close(); state.localStream?.getTracks().forEach(t => t.stop()); state.audio?.pause(); location.href = '/'; });
+  $('#end-call').addEventListener('click', () => endCall());
 }
 
 const drawing = { color: '#17131b', enabled: false, erase: false, strokes: [], current: null, ctx: null, width: 0, height: 0 };
@@ -1228,4 +1242,5 @@ async function copyInvite() {
 }
 
 setupView();
+
 
