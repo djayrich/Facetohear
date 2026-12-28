@@ -30,6 +30,7 @@ const icon = (name, size = 20) => {
     eraser: '<path d="m7 21-4-4a2 2 0 0 1 0-3l9-9a2 2 0 0 1 3 0l6 6a2 2 0 0 1 0 3l-7 7H7zm0 0 6-6"/>',
     lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/>',
     trash: '<path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/>',
+    adjustments: '<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#1e1725"/><circle cx="15" cy="12" r="2" fill="#1e1725"/><circle cx="10" cy="18" r="2" fill="#1e1725"/>',
   };
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ''}</svg>`;
 };
@@ -694,6 +695,39 @@ function updateCallMusicButton(playing) {
 function musicModuleMarkup() {
   return `<div class="music-box call-music-box" id="music-box">${musicEqMarkup()}<div class="music-left"><div class="music-icon">${icon('music', 18)}</div><div><b>Som de fundo</b><small id="music-label">A gerar ambiente…</small></div></div><div class="music-actions"><label class="music-module-volume">${icon('sound', 17)}<input id="remote-volume" type="range" min="0" max="100" value="70" aria-label="Volume do som de fundo"><b id="vol-number">70%</b></label><button id="music-preview-toggle" class="generate-ambience icon-only" type="button" title="Reproduzir música" aria-label="Reproduzir música">${icon('play', 18)}</button><button id="generate-ambience" class="generate-ambience icon-only" type="button" title="Gerar outro ambiente" aria-label="Gerar outro ambiente">${icon('shuffle', 18)}</button></div><input id="music-input" type="file" accept="audio/*" hidden><button id="clear-music" class="clear-music" aria-label="Remover música" title="Remover áudio">×</button></div>`;
 }
+function setupImageAdjustments() {
+  const toolbar = $('.preview-top');
+  if (state.role !== 'host' || !toolbar || $('#image-adjustments-toggle')) return;
+  toolbar.insertAdjacentHTML('beforeend', `<div class="image-adjustments-group"><button id="image-adjustments-toggle" class="flip-btn image-adjustments-toggle" type="button" aria-label="Ajustes de imagem" title="Ajustes de imagem" aria-expanded="false" aria-haspopup="dialog" aria-controls="image-adjustments-panel">${icon('adjustments', 22)}</button><div id="image-adjustments-panel" class="image-adjustments-panel" role="dialog" aria-label="Ajustes de imagem" hidden><div class="image-adjustments-heading"><span>Ajustes de imagem</span><button id="image-adjustments-close" type="button" aria-label="Fechar ajustes">×</button></div><div class="image-adjustments-sliders"></div></div></div>`);
+  const button = $('#image-adjustments-toggle'), panel = $('#image-adjustments-panel'), list = $('.image-adjustments-sliders');
+  for (const [id, text] of [['smooth','Suavização da pele'], ['light','Luz'], ['temperature','Temperatura de cor'], ['noise-reduction','Redução de ruído']]) {
+    const input = $(`#${id}`);
+    const label = input?.closest('label');
+    if (!label || !input) continue;
+    const caption = document.createElement('span');
+    caption.className = 'image-adjustment-caption';
+    caption.textContent = text;
+    label.insertBefore(caption, input);
+    list.append(label);
+  }
+  const close = (focusButton = false) => {
+    panel.hidden = true;
+    button.setAttribute('aria-expanded', 'false');
+    if (focusButton) button.focus({ preventScroll: true });
+  };
+  button.addEventListener('click', () => {
+    if (!panel.hidden) return close();
+    panel.hidden = false;
+    button.setAttribute('aria-expanded', 'true');
+  });
+  $('#image-adjustments-close')?.addEventListener('click', () => close(true));
+  document.addEventListener('pointerdown', e => {
+    if (!panel.hidden && !panel.contains(e.target) && !button.contains(e.target)) close();
+  });
+  document.addEventListener('keydown', e => {
+    if (!panel.hidden && e.key === 'Escape') { e.preventDefault(); close(true); }
+  });
+}
 function activateInCallUI() {
   const preview = $('.preview-wrap');
   if (!preview || preview.classList.contains('in-call')) return;
@@ -708,6 +742,8 @@ function activateInCallUI() {
   if (state.role === 'guest') {
     $('.preview-top').innerHTML = `<span class="patient-video-brand">Face<span class="brand-accent">to</span>ear</span>`;
     $('#self-tile')?.insertAdjacentHTML('beforeend', `<div class="self-camera-placeholder" aria-hidden="true">${icon('cameraOff', 30)}</div>`);
+  } else {
+    setupImageAdjustments();
   }
   syncSelfPreviewTile();
   setupDrawing();
@@ -1322,6 +1358,7 @@ async function copyInvite() {
 }
 
 setupView();
+
 
 
 
