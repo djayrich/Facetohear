@@ -133,6 +133,9 @@ function installConnectionDiagnostics() {
       'Câmara remota anunciada: ' + state.remoteCameraEnabled,
       'Vídeo remoto: ' + (remoteVideo ? remoteVideo.videoWidth + '×' + remoteVideo.videoHeight + ' / opacity=' + getComputedStyle(remoteVideo).opacity + ' / paused=' + remoteVideo.paused : 'sem elemento'),
     ];
+    if (pc) for (const trx of pc.getTransceivers()) {
+      rows.push('Canal ' + trx.receiver.track.kind + ': ' + (trx.mid === null ? 'não negociado' : trx.mid) + ' / ' + (trx.currentDirection || trx.direction));
+    }
     try {
       if (pc) {
         const stats = await pc.getStats();
@@ -859,10 +862,12 @@ async function startCall() {
   try {
     const ws = await socketConnect();
     const pc = state.pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
-    const patientCameraTrack = state.role === 'guest' ? state.localStream?.getVideoTracks()[0] : null;
-    // Attach the patient's camera to the transceiver before the offer/answer exchange.
-    state.videoSender = pc.addTransceiver(patientCameraTrack || 'video', { direction: 'sendrecv' }).sender;
-    state.voiceSender = pc.addTransceiver('audio', { direction: 'sendrecv' }).sender;
+    // Only the offerer creates transceivers. An answerer's independently created
+    // addTransceiver() instances cannot be associated with an incoming SDP offer.
+    if (state.role === 'host') {
+      state.videoSender = pc.addTransceiver('video', { direction: 'sendrecv' }).sender;
+      state.voiceSender = pc.addTransceiver('audio', { direction: 'sendrecv' }).sender;
+    }
     if (state.role === 'host') attachAnnotationChannel(pc.createDataChannel('shared-drawing'));
     pc.ondatachannel = event => {
       if (event.channel.label !== 'shared-drawing') return;
@@ -945,6 +950,23 @@ async function startCall() {
       if (message.type === 'annotation') applyAnnotationMessage(message.payload);
       if (message.type === 'offer') {
         await pc.setRemoteDescription(message.offer);
+        if (state.role === 'guest') {
+          // Bind local media to the exact m-lines offered by the host, before answering.
+          const offered = pc.getTransceivers().filter(transceiver => transceiver.mid !== null);
+          const video = offered.find(transceiver => transceiver.receiver.track.kind === 'video');
+          const audio = offered.filter(transceiver => transceiver.receiver.track.kind === 'audio');
+          if (video) {
+            video.direction = 'sendrecv';
+            state.videoSender = video.sender;
+          }
+          if (audio[0]) {
+            audio[0].direction = 'sendrecv';
+            state.voiceSender = audio[0].sender;
+          }
+          // The host's separate ambient track is receive-only for the patient.
+          for (const music of audio.slice(1)) music.direction = 'recvonly';
+          await syncLocalTracksToPeer();
+        }
         await flushRemoteCandidates();
         const answer = await pc.createAnswer();
         await pc.setLocalDescription(answer);
@@ -1206,3 +1228,4 @@ async function copyInvite() {
 }
 
 setupView();
+
