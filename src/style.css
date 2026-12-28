@@ -391,7 +391,7 @@ body.setup-mode::before{content:"";position:fixed;z-index:0;pointer-events:none;
 
 /* Keep the Facetoear wordmark more compact across loading and call views. */
 .topbar .brand{font-size:30px}
-.patient-video-brand{font-size:18px}
+.patient-video-brand{font-size:clamp(24px,3.2vw,28px)}
 @media(max-width:700px){.topbar .brand{font-size:25px}}
 .device-row.needs-config{padding:14px 18px;border:1px solid rgba(208,180,241,.4);border-radius:20px;background:rgba(25,20,31,.94);backdrop-filter:blur(16px);box-shadow:0 12px 38px rgba(0,0,0,.32)}
 .device-row.needs-config::after{content:attr(data-issue);grid-column:1/-1;color:#dfc8f3;font-size:12px;line-height:1.35;padding:0 4px 2px}
