@@ -34,6 +34,17 @@ const icon = (name, size = 20) => {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ''}</svg>`;
 };
 
+// Safari versions prior to 15.4 do not expose crypto.randomUUID.
+function secureRoomId() {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+  return [hex.slice(0,8), hex.slice(8,12), hex.slice(12,16), hex.slice(16,20), hex.slice(20)].join('-');
+}
+const diagnosticMode = new URLSearchParams(location.search).get('debug') === '1';
 const requestedRoom = new URLSearchParams(location.search).get('room');
 const isGuestInvite = new URLSearchParams(location.search).get('join') === '1';
 const isPatientPreview = import.meta.env.DEV && new URLSearchParams(location.search).get('patient-preview') === '1' && !navigator.mediaDevices?.getUserMedia;
@@ -60,7 +71,8 @@ function inviteUrl() {
   if (import.meta.env.DEV && url.protocol === 'http:' && !['localhost', '127.0.0.1', '::1'].includes(url.hostname)) {
     url.searchParams.set('patient-preview', '1');
   }
-  url.searchParams.set('share', crypto.randomUUID());
+  if (diagnosticMode) url.searchParams.set('debug', '1');
+  url.searchParams.set('share', secureRoomId());
   return url.href;
 }
 
@@ -99,6 +111,44 @@ function finishInitialLoading() {
   });
 }
 
+// Optional, local diagnostics. No media content, IP addresses, room IDs or logs are stored or uploaded.
+function installConnectionDiagnostics() {
+  const panel = document.createElement('pre');
+  panel.id = 'connection-diagnostics';
+  panel.setAttribute('aria-label', 'Diagnóstico da ligação');
+  panel.style.cssText = 'position:fixed;z-index:100;left:12px;top:82px;max-width:calc(100vw - 24px);max-height:calc(100vh - 180px);overflow:auto;padding:12px;background:#1b1421ee;border:1px solid #c6a9ec;border-radius:10px;color:#f2edf7;font:11px/1.45 monospace;white-space:pre-wrap;pointer-events:none';
+  document.body.appendChild(panel);
+  const update = async () => {
+    const pc = state.pc;
+    const remoteVideo = document.querySelector('#remote-video');
+    const localTrack = state.localStream?.getVideoTracks()[0];
+    const senderTrack = state.videoSender?.track;
+    const receiverTrack = pc?.getReceivers().find(receiver => receiver.track?.kind === 'video')?.track;
+    const rows = [
+      'Diagnóstico local • ' + state.role,
+      'Ligação: ' + (pc?.connectionState || 'a preparar') + ' / ICE: ' + (pc?.iceConnectionState || '—'),
+      'Câmara local: ' + (localTrack ? localTrack.readyState + ' / enabled=' + localTrack.enabled : 'sem track'),
+      'Video sender: ' + (senderTrack ? senderTrack.readyState + ' / enabled=' + senderTrack.enabled : 'sem track'),
+      'Video receiver: ' + (receiverTrack ? receiverTrack.readyState + ' / muted=' + receiverTrack.muted : 'sem track'),
+      'Câmara remota anunciada: ' + state.remoteCameraEnabled,
+      'Vídeo remoto: ' + (remoteVideo ? remoteVideo.videoWidth + '×' + remoteVideo.videoHeight + ' / opacity=' + getComputedStyle(remoteVideo).opacity + ' / paused=' + remoteVideo.paused : 'sem elemento'),
+    ];
+    try {
+      if (pc) {
+        const stats = await pc.getStats();
+        stats.forEach(report => {
+          if ((report.type !== 'inbound-rtp' && report.type !== 'outbound-rtp') || (report.kind || report.mediaType) !== 'video') return;
+          const codec = stats.get(report.codecId)?.mimeType || '—';
+          const inbound = report.type === 'inbound-rtp';
+          rows.push((inbound ? 'RX ' : 'TX ') + codec + ' | bytes=' + (inbound ? report.bytesReceived : report.bytesSent) + ' | frames=' + (inbound ? report.framesDecoded : report.framesEncoded));
+        });
+      }
+    } catch (error) { rows.push('Estatísticas de vídeo indisponíveis.'); }
+    panel.textContent = rows.join('\n');
+  };
+  update();
+  window.setInterval(update, 1000);
+}
 function setupView() {
   document.body.classList.add('setup-mode', 'brand-loading');
   const joining = state.role === 'guest';
@@ -110,6 +160,9 @@ function setupView() {
   </main>`);
   if (state.patientPreview) $('#preview-state').innerHTML = `<div class="cam-icon">${icon('camera', 24)}</div><span>A ligar à chamada…</span>`;
   app.insertAdjacentHTML('beforeend', '<div class="brand-loader" id="brand-loader" aria-hidden="true"><div class="brand-loader-shade"></div></div>');
+  // The welcome animation must never hide permission controls indefinitely.
+  window.setTimeout(finishInitialLoading, 1500);
+  if (diagnosticMode) installConnectionDiagnostics();
   scheduleBrandPosition();
   window.addEventListener('resize', scheduleBrandPosition, { passive: true });
   window.addEventListener('scroll', scheduleBrandPosition, { passive: true });
@@ -405,7 +458,7 @@ function setCameraEnabled(enabled) {
   sendAnnotation({ type: 'camera-state', enabled });
 }
 function createInviteLink() {
-  state.room ||= crypto.randomUUID();
+  state.room ||= secureRoomId();
   sessionStorage.setItem('facetoear-host-room', state.room);
   const url = new URL(location.href); url.searchParams.set('room', state.room); url.searchParams.delete('join'); history.replaceState({}, '', url);
   if ($('#start-call')) $('#start-call').disabled = !state.localStream;
@@ -794,7 +847,7 @@ async function startCall() {
   if (state.callStarted) return; state.callStarted = true;
   const previewMusicWasPlaying = state.role === 'host' && state.previewAudio && !state.previewAudio.paused;
   state.meterContext?.resume().catch(() => {});
-  if (!state.room) { state.room = crypto.randomUUID(); history.replaceState({}, '', `?room=${state.room}`); }
+  if (!state.room) { state.room = secureRoomId(); history.replaceState({}, '', `?room=${state.room}`); }
   activateInCallUI();
   if (state.patientPreview) syncMediaButtons();
   if (state.role === 'host') {
