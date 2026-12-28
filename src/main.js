@@ -161,18 +161,24 @@ async function initMedia(micDevice = state.micDevice, camDevice = state.camDevic
   syncMediaButtons();
   syncDeviceOptions();
   if (audioTrack) setupMicMeter(stream);
-  if (videoTrack && !state.processor) setupProcessor();
+  if (videoTrack && !state.processor) {
+    try { setupProcessor(); }
+    catch (error) {
+      console.warn('A utilizar a imagem original da câmara.', error);
+      state.previewStream = null;
+    }
+  }
   if ($('#preview') && state.previewStream) $('#preview').srcObject = state.previewStream;
   await syncLocalTracksToPeer();
 }
 async function syncLocalTracksToPeer() {
   if (!state.pc) return;
   const hasVideo = Boolean(state.localStream?.getVideoTracks().length);
-  const videoTrack = hasVideo ? state.previewStream?.getVideoTracks()[0] || null : null;
+  const videoTrack = hasVideo ? state.previewStream?.getVideoTracks()[0] || state.localStream.getVideoTracks()[0] : null;
   const audioTrack = state.localStream?.getAudioTracks()[0] || null;
   if (videoTrack) videoTrack.enabled = state.camEnabled;
   if (audioTrack) audioTrack.enabled = state.micEnabled;
-  state.processedStream = videoTrack ? state.previewStream : null;
+  state.processedStream = videoTrack ? (state.previewStream || state.localStream) : null;
   await Promise.all([
     state.videoSender?.replaceTrack(videoTrack),
     state.voiceSender?.replaceTrack(audioTrack),
@@ -180,7 +186,7 @@ async function syncLocalTracksToPeer() {
   sendAnnotation({ type: 'camera-state', enabled: state.camEnabled });
   const selfVideo = $('#self-video');
   if (selfVideo) {
-    selfVideo.srcObject = videoTrack ? state.previewStream : null;
+    selfVideo.srcObject = videoTrack ? (state.previewStream || state.localStream) : null;
     if (videoTrack) selfVideo.play().catch(() => {});
   }
   syncSelfPreviewTile();
@@ -325,6 +331,8 @@ function showRemoteParticipantVideo() {
   state.remoteParticipantPresent = true;
   $('.preview-wrap')?.classList.remove('remote-camera-off');
   $('.call-stage')?.classList.remove('remote-camera-off');
+  // Voice is played by its own audio element; muted video can autoplay on mobile.
+  video.muted = true;
   video.srcObject = state.remoteVideoStream;
   video.classList.add('connected');
   video.play().catch(() => {});
@@ -761,11 +769,11 @@ async function copySetupInvite() {
   }
 }
 
-function socketConnect(room) {
+function socketConnect() {
   return new Promise((resolve, reject) => {
     const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/signal`); state.ws = ws;
     ws.onopen = () => {
-      ws.send(JSON.stringify({ type: 'join', room }));
+      // Join only after the peer connection and all message handlers are ready.
       ws.keepAliveTimer = setInterval(() => {
         if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'keepalive' }));
       }, 25_000);
@@ -789,7 +797,7 @@ async function startCall() {
     setCallMusicSource(state.musicFile, Boolean(previewMusicWasPlaying));
   }
   try {
-    await socketConnect(state.room);
+    const ws = await socketConnect();
     const pc = state.pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
     state.videoSender = pc.addTransceiver('video', { direction: 'sendrecv' }).sender;
     state.voiceSender = pc.addTransceiver('audio', { direction: 'sendrecv' }).sender;
@@ -808,9 +816,31 @@ async function startCall() {
         await state.musicSender.replaceTrack(musicTrack);
       }
     }
-    pc.onicecandidate = e => { if (e.candidate) state.ws.send(JSON.stringify({ type: 'candidate', candidate: e.candidate })); };
+    const sendSignal = message => {
+      if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(message));
+    };
+    const pendingCandidates = [];
+    const addRemoteCandidate = async candidate => {
+      try { await pc.addIceCandidate(candidate); }
+      catch (error) { console.warn('Não foi possível aplicar um candidato ICE.', error); }
+    };
+    const flushRemoteCandidates = async () => {
+      while (pendingCandidates.length) await addRemoteCandidate(pendingCandidates.shift());
+    };
+    pc.onicecandidate = event => {
+      if (event.candidate) sendSignal({ type: 'candidate', candidate: event.candidate });
+    };
+    pc.onconnectionstatechange = () => {
+      const status = $('#call-status');
+      if (status && pc.connectionState === 'connected') status.textContent = 'Chamada ligada';
+      if (pc.connectionState === 'failed') {
+        console.warn('A ligação WebRTC falhou.', pc.iceConnectionState);
+        if (status) status.textContent = 'Falha de ligação. Atualiza a página e tenta novamente.';
+      }
+    };
     pc.ontrack = e => {
-      const stream = e.streams[0] || new MediaStream([e.track]);
+      // Keep video and each audio track separate, including the host's music.
+      const stream = new MediaStream([e.track]);
       if (e.track.kind === 'video') { state.remoteVideoStream = stream; showRemoteParticipantVideo(); }
       else if (e.track.kind === 'audio') {
         const audioTransceivers = [...pc.getTransceivers()].filter(transceiver => transceiver.receiver?.track?.kind === 'audio');
@@ -826,17 +856,54 @@ async function startCall() {
         el.play().then(() => { delete el.dataset.autoplayBlocked; if (isMusic) { updateCallMusicButton(true); setMusicEq(state.remoteMusicPlaying); setRemoteMusicIndicator(state.remoteMusicPlaying); } }).catch(() => { el.dataset.autoplayBlocked = 'true'; if (isMusic) setRemoteMusicIndicator(state.remoteMusicPlaying); });
       }
     };
-    state.ws.onmessage = async e => {
-      const m = JSON.parse(e.data);
-      if (m.type === 'peer-joined' && state.role === 'host') { state.remoteParticipantPresent = true; syncRemoteParticipantStage(); sendMusicState(); const offer = await pc.createOffer(); await pc.setLocalDescription(offer); state.ws.send(JSON.stringify({ type: 'offer', offer })); }
-      if (m.type === 'music-state' && state.role === 'guest') applyMusicState(m);
-      if (m.type === 'annotation') applyAnnotationMessage(m.payload);
-      if (m.type === 'offer') { await pc.setRemoteDescription(m.offer); const answer = await pc.createAnswer(); await pc.setLocalDescription(answer); state.ws.send(JSON.stringify({ type: 'answer', answer })); }
-      if (m.type === 'answer') await pc.setRemoteDescription(m.answer);
-      if (m.type === 'candidate' && m.candidate) try { await pc.addIceCandidate(m.candidate); } catch {}
-      if (m.type === 'full' && $('#call-status')) $('#call-status').textContent = 'Esta consulta já tem duas pessoas';
-      if (m.type === 'peer-left' && $('#call-status')) $('#call-status').textContent = 'A outra pessoa saiu da consulta';
+    // Serialize signaling: async SDP operations must never race ICE messages.
+    const handleSignal = async message => {
+      if (message.type === 'joined') state.joined = true;
+      if (message.type === 'peer-joined' || (message.type === 'joined' && message.peerPresent)) {
+        state.remoteParticipantPresent = true;
+        syncRemoteParticipantStage();
+        // Both peers announce their current camera state, even before the data channel opens.
+        sendSignal({ type: 'annotation', payload: { type: 'camera-state', enabled: state.camEnabled } });
+        if (state.role === 'host' && pc.signalingState === 'stable') {
+          sendMusicState();
+          const offer = await pc.createOffer();
+          await pc.setLocalDescription(offer);
+          sendSignal({ type: 'offer', offer: pc.localDescription });
+        }
+      }
+      if (message.type === 'music-state' && state.role === 'guest') applyMusicState(message);
+      if (message.type === 'annotation') applyAnnotationMessage(message.payload);
+      if (message.type === 'offer') {
+        await pc.setRemoteDescription(message.offer);
+        await flushRemoteCandidates();
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        sendSignal({ type: 'answer', answer: pc.localDescription });
+      }
+      if (message.type === 'answer') {
+        await pc.setRemoteDescription(message.answer);
+        await flushRemoteCandidates();
+      }
+      if (message.type === 'candidate' && message.candidate) {
+        if (pc.remoteDescription) await addRemoteCandidate(message.candidate);
+        else pendingCandidates.push(message.candidate);
+      }
+      if (message.type === 'full' && $('#call-status')) $('#call-status').textContent = 'Esta consulta já tem duas pessoas';
+      if (message.type === 'peer-left') {
+        pendingCandidates.length = 0;
+        if ($('#call-status')) $('#call-status').textContent = 'A outra pessoa saiu da consulta';
+      }
     };
+    let signalQueue = Promise.resolve();
+    ws.onmessage = event => {
+      signalQueue = signalQueue.then(() => handleSignal(JSON.parse(event.data))).catch(error => {
+        console.error('Erro na negociação WebRTC.', error);
+        if ($('#call-status')) $('#call-status').textContent = 'Não foi possível ligar. Atualiza a página e tenta novamente.';
+      });
+      return signalQueue;
+    };
+    if (ws.readyState !== WebSocket.OPEN) throw new Error('O servidor de sinalização desligou-se.');
+    sendSignal({ type: 'join', room: state.room });
     if ($('#call-status')) $('#call-status').textContent = 'À espera da outra pessoa…';
   } catch (e) { console.error(e); if ($('#call-status')) $('#call-status').textContent = 'Não foi possível ligar. Atualiza a página e tenta novamente.'; }
 }
@@ -965,6 +1032,9 @@ function setupDrawing() {
 function sendAnnotation(payload) {
   const channel = state.annotationChannel;
   if (channel?.readyState === 'open') channel.send(JSON.stringify(payload));
+  else if (payload.type === 'camera-state' && state.joined && state.ws?.readyState === WebSocket.OPEN) {
+    state.ws.send(JSON.stringify({ type: 'annotation', payload }));
+  }
 }
 function attachAnnotationChannel(channel) {
   state.annotationChannel = channel;
@@ -982,7 +1052,17 @@ function attachAnnotationChannel(channel) {
   };
 }
 function applyAnnotationMessage(payload) {
-  if (!payload || !drawing.ctx) return;
+  if (!payload) return;
+  if (payload.type === 'camera-state') {
+    state.remoteParticipantPresent = true;
+    state.remoteCameraEnabled = payload.enabled !== false;
+    const cameraOff = !state.remoteCameraEnabled;
+    $('.preview-wrap')?.classList.toggle('remote-camera-off', cameraOff);
+    $('.call-stage')?.classList.toggle('remote-camera-off', cameraOff);
+    syncRemoteParticipantStage();
+    return;
+  }
+  if (!drawing.ctx) return;
   if (payload.type === 'clear') { drawing.strokes = []; drawing.current = null; }
   else if (payload.type === 'start') {
     const erase = Boolean(payload.erase);
@@ -990,14 +1070,6 @@ function applyAnnotationMessage(payload) {
     drawing.strokes.push(drawing.current);
   } else if (payload.type === 'point' && drawing.current) drawing.current.points.push(payload.point);
   else if (payload.type === 'music-state') applyMusicState(payload);
-  else if (payload.type === 'camera-state') {
-    state.remoteParticipantPresent = true;
-    state.remoteCameraEnabled = payload.enabled !== false;
-    const cameraOff = !state.remoteCameraEnabled;
-    $('.preview-wrap')?.classList.toggle('remote-camera-off', cameraOff);
-    $('.call-stage')?.classList.toggle('remote-camera-off', cameraOff);
-    syncRemoteParticipantStage();
-  }
   redrawDrawing();
 }
 function smoothDrawingPoints(points) {
