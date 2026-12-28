@@ -30,7 +30,6 @@ const icon = (name, size = 20) => {
     eraser: '<path d="m7 21-4-4a2 2 0 0 1 0-3l9-9a2 2 0 0 1 3 0l6 6a2 2 0 0 1 0 3l-7 7H7zm0 0 6-6"/>',
     lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/>',
     trash: '<path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/>',
-    adjustments: '<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#1e1725"/><circle cx="15" cy="12" r="2" fill="#1e1725"/><circle cx="10" cy="18" r="2" fill="#1e1725"/>',
   };
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ''}</svg>`;
 };
@@ -50,7 +49,7 @@ const requestedRoom = new URLSearchParams(location.search).get('room');
 const isGuestInvite = new URLSearchParams(location.search).get('join') === '1';
 const isPatientPreview = import.meta.env.DEV && new URLSearchParams(location.search).get('patient-preview') === '1' && !navigator.mediaDevices?.getUserMedia;
 const ownedRoom = sessionStorage.getItem('facetoear-host-room');
-  const state = { localStream: null, processedStream: null, remoteStream: null, remoteVideoStream: null, remoteCameraEnabled: false, remoteParticipantPresent: false, remoteAudioPlayers: [], remoteMusicPlaying: false, pc: null, ws: null, videoSender: null, voiceSender: null, room: requestedRoom, musicFile: null, musicUrl: null, audio: null, musicVersion: 0, musicTitle: '', musicFlowerIcon: '', micEnabled: true, camEnabled: true, joined: false, callStarted: false, patientPreview: isPatientPreview, smoothing: 22, brightness: 106, temperature: 10, noiseReduction: 52, role: (isGuestInvite || isPatientPreview) && requestedRoom !== ownedRoom ? 'guest' : 'host', micDevice: '', camDevice: '' };
+  const state = { localStream: null, processedStream: null, remoteStream: null, remoteVideoStream: null, remoteCameraEnabled: false, remoteParticipantPresent: false, remoteAudioPlayers: [], remoteMusicPlaying: false, pc: null, ws: null, videoSender: null, voiceSender: null, room: requestedRoom, musicFile: null, musicUrl: null, audio: null, musicVersion: 0, musicTitle: '', musicFlowerIcon: '', micEnabled: true, camEnabled: true, joined: false, callStarted: false, patientPreview: isPatientPreview, role: (isGuestInvite || isPatientPreview) && requestedRoom !== ownedRoom ? 'guest' : 'host', micDevice: '', camDevice: '' };
 const configuredShareOrigin = import.meta.env.VITE_PUBLIC_SHARE_ORIGIN?.replace(/\/+$/, '');
 const app = document.querySelector('#app');
 document.addEventListener('pointerdown', resumeBlockedRemoteVoice, true);
@@ -164,7 +163,7 @@ function setupView() {
   shell(`<main class="setup-wrap ${joining ? 'join-wrap' : ''}">
     <section class="setup-card"><div class="card-head"></div>
       <div class="device-row"><label>${icon('mic', 14)}<span>Microfone</span><select id="mic-device"><option value="">A selecionar…</option></select>${icon('chevron', 13)}</label><label>${icon('camera', 14)}<span>Câmara</span><select id="cam-device"><option value="">A selecionar…</option></select>${icon('chevron', 13)}</label></div>
-      <div class="camera-layout"><div class="adjustment-side"><label class="adjustment-control" title="Suavização da pele">${icon('skin', 22)}<input id="smooth" type="range" min="0" max="55" value="22" aria-label="Suavização da pele"></label><label class="adjustment-control" title="Luz">${icon('sun', 22)}<input id="light" type="range" min="90" max="125" value="106" aria-label="Ajuste de luz"></label></div><div class="preview-wrap"><video id="preview" autoplay playsinline muted></video><div class="preview-gradient"></div><div id="preview-state" class="preview-state"><div class="cam-icon">${icon('camera', 24)}</div><span>Ativa a tua câmara para começar</span><button class="text-action" id="enable-media">ativar câmara e microfone ${icon('arrow', 13)}</button></div><div class="preview-top"><button class="flip-btn" id="refresh-devices" title="Atualizar dispositivos" aria-label="Atualizar dispositivos">↻</button></div><div class="preview-bottom"><span class="preview-name">A tua pré-visualização</span><div class="preview-controls"><button id="mic-toggle" class="round-control" title="Microfone">${icon('mic', 17)}</button><button id="cam-toggle" class="round-control" title="Câmara">${icon('camera', 17)}</button></div></div></div><div class="adjustment-side"><label class="adjustment-control" title="Temperatura de cor">${icon('temperature', 22)}<input id="temperature" type="range" min="-50" max="50" value="10" aria-label="Temperatura de cor, frio a quente"></label><label class="adjustment-control" title="Redução de ruído">${icon('noise', 22)}<input id="noise-reduction" type="range" min="0" max="70" value="52" aria-label="Redução de ruído"></label></div></div>
+      <div class="camera-layout"><div class="preview-wrap"><video id="preview" autoplay playsinline muted></video><div class="preview-gradient"></div><div id="preview-state" class="preview-state"><div class="cam-icon">${icon('camera', 24)}</div><span>Ativa a tua câmara para começar</span><button class="text-action" id="enable-media">ativar câmara e microfone ${icon('arrow', 13)}</button></div><div class="preview-top"><button class="flip-btn" id="refresh-devices" title="Atualizar dispositivos" aria-label="Atualizar dispositivos">↻</button></div><div class="preview-bottom"><span class="preview-name">A tua pré-visualização</span><div class="preview-controls"><button id="mic-toggle" class="round-control" title="Microfone">${icon('mic', 17)}</button><button id="cam-toggle" class="round-control" title="Câmara">${icon('camera', 17)}</button></div></div></div></div>
     </section>
   </main>`);
   if (state.patientPreview) $('#preview-state').innerHTML = `<div class="cam-icon">${icon('camera', 24)}</div><span>A ligar à chamada…</span>`;
@@ -320,49 +319,86 @@ function showMediaError() {
   if (retry) retry.innerHTML = `tentar novamente ${icon('arrow', 13)}`;
   finishInitialLoading();
 }
+// Lightweight automatic enhancement on the host's device. No frames leave the browser except
+// through the established call. Skin-tone weighting is gentle and does not identify faces.
+function imageEnhancementSettings(pixels) {
+  let total = 0, count = 0;
+  for (let i = 0; i < pixels.length; i += 16) {
+    const y = .2126 * pixels[i] + .7152 * pixels[i + 1] + .0722 * pixels[i + 2];
+    total += y; count++;
+  }
+  const luminance = total / Math.max(1, count);
+  const darkness = Math.max(0, Math.min(1, (112 - luminance) / 88));
+  return { gain: 1.04 + .36 * darkness, darkness };
+}
+function skinToneWeight(r, g, b) {
+  const cb = 128 - .169 * r - .331 * g + .5 * b;
+  const cr = 128 + .5 * r - .419 * g - .081 * b;
+  return Math.max(0, 1 - Math.abs(cb - 108) / 36) * Math.max(0, 1 - Math.abs(cr - 150) / 40);
+}
+function enhanceSoftFrame(pixels, previous, darkness) {
+  const noise = .24 + .38 * darkness;
+  const mix = noise * .58, threshold = 5 + noise * 22;
+  const baseBlend = .08 + .12 * darkness;
+  const skinBlend = .22 + .10 * darkness;
+  const hasPrevious = previous?.length === pixels.length;
+  for (let i = 0; i < pixels.length; i += 4) {
+    const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+    if (hasPrevious && (Math.abs(r - previous[i]) + Math.abs(g - previous[i + 1]) + Math.abs(b - previous[i + 2])) / 3 < threshold) {
+      pixels[i] = r * (1 - mix) + previous[i] * mix;
+      pixels[i + 1] = g * (1 - mix) + previous[i + 1] * mix;
+      pixels[i + 2] = b * (1 - mix) + previous[i + 2] * mix;
+    }
+    const skin = skinToneWeight(r, g, b);
+    pixels[i + 3] = Math.round(255 * Math.min(.50, baseBlend + skinBlend * skin));
+  }
+}
 function setupProcessor() {
   state.processor = true;
   const canvas = document.createElement('canvas'); canvas.width = 960; canvas.height = 540; state.canvas = canvas;
-  state.previewStream = canvas.captureStream(24);
   const ctx = canvas.getContext('2d', { alpha: false });
-  const soft = document.createElement('canvas'); soft.width = 480; soft.height = 270; const sctx = soft.getContext('2d', { willReadFrequently: true });
+  const soft = document.createElement('canvas'); soft.width = 480; soft.height = 270;
+  const sctx = soft.getContext('2d', { willReadFrequently: true });
+  const meter = document.createElement('canvas'); meter.width = 64; meter.height = 36;
+  const mctx = meter.getContext('2d', { willReadFrequently: true });
+  if (!ctx || !sctx || !mctx || !canvas.captureStream) throw new Error('Processamento local indisponível');
+  state.previewStream = canvas.captureStream(24);
   const video = document.createElement('video'); video.muted = true; video.playsInline = true; state.sourceVideo = video;
-  const draw = () => {
-    if (state.localStream && video.srcObject !== state.localStream) { video.srcObject = state.localStream; video.play().catch(() => {}); }
-    if (video.readyState >= 2) {
-      const smooth = state.smoothing / 100;
-      const noise = state.noiseReduction / 100;
-      const temp = state.temperature / 100;
-      const grade = `brightness(${state.brightness / 100}) contrast(1.055) saturate(1.045)`;
-      const tint = temp >= 0 ? 'rgb(255 171 86)' : 'rgb(97 164 255)';
-      const tintAlpha = Math.abs(temp) * .22;
-      ctx.filter = grade; ctx.drawImage(video, 0, 0, canvas.width, canvas.height); ctx.filter = 'none';
-      ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = tintAlpha; ctx.fillStyle = tint; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-      sctx.filter = `blur(${.4 + noise * 2.2}px) ${grade}`; sctx.drawImage(video, 0, 0, soft.width, soft.height); sctx.filter = 'none';
-      sctx.globalCompositeOperation = 'soft-light'; sctx.globalAlpha = tintAlpha; sctx.fillStyle = tint; sctx.fillRect(0, 0, soft.width, soft.height); sctx.globalAlpha = 1; sctx.globalCompositeOperation = 'source-over';
-      if (noise > 0) {
-        const frame = sctx.getImageData(0, 0, soft.width, soft.height);
-        const pixels = frame.data;
-        const previous = state.denoisePrevious;
-        if (previous?.length === pixels.length) {
-          const threshold = 5 + noise * 22;
-          const temporalMix = noise * .58;
-          for (let i = 0; i < pixels.length; i += 4) {
-            const dr = Math.abs(pixels[i] - previous[i]);
-            const dg = Math.abs(pixels[i + 1] - previous[i + 1]);
-            const db = Math.abs(pixels[i + 2] - previous[i + 2]);
-            if ((dr + dg + db) / 3 < threshold) {
-              pixels[i] = pixels[i] * (1 - temporalMix) + previous[i] * temporalMix;
-              pixels[i + 1] = pixels[i + 1] * (1 - temporalMix) + previous[i + 1] * temporalMix;
-              pixels[i + 2] = pixels[i + 2] * (1 - temporalMix) + previous[i + 2] * temporalMix;
-            }
-          }
+  let exposure = 1.04, darkness = 0, frameNumber = 0, lastFrame = 0;
+  const draw = (now = 0) => {
+    try {
+      if (state.localStream && video.srcObject !== state.localStream) {
+        video.srcObject = state.localStream; video.play().catch(() => {});
+        state.denoisePrevious = null; frameNumber = 0; lastFrame = 0;
+      }
+      if (video.readyState >= 2 && (!lastFrame || now - lastFrame >= 1000 / 26)) {
+        lastFrame = now;
+        if (frameNumber++ % 6 === 0) {
+          mctx.drawImage(video, 0, 0, meter.width, meter.height);
+          const target = imageEnhancementSettings(mctx.getImageData(0, 0, meter.width, meter.height).data);
+          exposure += (target.gain - exposure) * .28;
+          darkness += (target.darkness - darkness) * .28;
         }
-        state.denoisePrevious = pixels.slice();
+        const grade = `brightness(${exposure.toFixed(3)}) contrast(${(1.025 - darkness * .02).toFixed(3)}) saturate(1.025)`;
+        ctx.filter = grade; ctx.drawImage(video, 0, 0, canvas.width, canvas.height); ctx.filter = 'none';
+        sctx.clearRect(0, 0, soft.width, soft.height);
+        sctx.filter = `blur(${(.6 + darkness * 1.25).toFixed(2)}px) ${grade}`;
+        sctx.drawImage(video, 0, 0, soft.width, soft.height); sctx.filter = 'none';
+        const frame = sctx.getImageData(0, 0, soft.width, soft.height);
+        enhanceSoftFrame(frame.data, state.denoisePrevious, darkness);
+        state.denoisePrevious = frame.data.slice();
         sctx.putImageData(frame, 0, 0);
-      } else state.denoisePrevious = null;
-      const blend = smooth * .27 + noise * .12;
-      if (blend > 0) { ctx.globalAlpha = blend; ctx.drawImage(soft, 0, 0, canvas.width, canvas.height); ctx.globalAlpha = 1; }
+        ctx.drawImage(soft, 0, 0, canvas.width, canvas.height);
+      }
+    } catch (error) {
+      // If the device cannot process video reliably, retain the native camera.
+      console.warn('A utilizar a imagem original da câmara.', error);
+      const old = state.previewStream;
+      state.previewStream = null; state.processedStream = null;
+      const preview = $('#preview');
+      if (preview && state.localStream) { preview.srcObject = state.localStream; preview.play().catch(() => {}); }
+      syncLocalTracksToPeer().catch(() => {}).finally(() => old?.getTracks().forEach(track => track.stop()));
+      return;
     }
     state.raf = requestAnimationFrame(draw);
   };
@@ -695,39 +731,6 @@ function updateCallMusicButton(playing) {
 function musicModuleMarkup() {
   return `<div class="music-box call-music-box" id="music-box">${musicEqMarkup()}<div class="music-left"><div class="music-icon">${icon('music', 18)}</div><div><b>Som de fundo</b><small id="music-label">A gerar ambiente…</small></div></div><div class="music-actions"><label class="music-module-volume">${icon('sound', 17)}<input id="remote-volume" type="range" min="0" max="100" value="70" aria-label="Volume do som de fundo"><b id="vol-number">70%</b></label><button id="music-preview-toggle" class="generate-ambience icon-only" type="button" title="Reproduzir música" aria-label="Reproduzir música">${icon('play', 18)}</button><button id="generate-ambience" class="generate-ambience icon-only" type="button" title="Gerar outro ambiente" aria-label="Gerar outro ambiente">${icon('shuffle', 18)}</button></div><input id="music-input" type="file" accept="audio/*" hidden><button id="clear-music" class="clear-music" aria-label="Remover música" title="Remover áudio">×</button></div>`;
 }
-function setupImageAdjustments() {
-  const toolbar = $('.preview-top');
-  if (state.role !== 'host' || !toolbar || $('#image-adjustments-toggle')) return;
-  toolbar.insertAdjacentHTML('beforeend', `<div class="image-adjustments-group"><button id="image-adjustments-toggle" class="flip-btn image-adjustments-toggle" type="button" aria-label="Ajustes de imagem" title="Ajustes de imagem" aria-expanded="false" aria-haspopup="dialog" aria-controls="image-adjustments-panel">${icon('adjustments', 22)}</button><div id="image-adjustments-panel" class="image-adjustments-panel" role="dialog" aria-label="Ajustes de imagem" hidden><div class="image-adjustments-heading"><span>Ajustes de imagem</span><button id="image-adjustments-close" type="button" aria-label="Fechar ajustes">×</button></div><div class="image-adjustments-sliders"></div></div></div>`);
-  const button = $('#image-adjustments-toggle'), panel = $('#image-adjustments-panel'), list = $('.image-adjustments-sliders');
-  for (const [id, text] of [['smooth','Suavização da pele'], ['light','Luz'], ['temperature','Temperatura de cor'], ['noise-reduction','Redução de ruído']]) {
-    const input = $(`#${id}`);
-    const label = input?.closest('label');
-    if (!label || !input) continue;
-    const caption = document.createElement('span');
-    caption.className = 'image-adjustment-caption';
-    caption.textContent = text;
-    label.insertBefore(caption, input);
-    list.append(label);
-  }
-  const close = (focusButton = false) => {
-    panel.hidden = true;
-    button.setAttribute('aria-expanded', 'false');
-    if (focusButton) button.focus({ preventScroll: true });
-  };
-  button.addEventListener('click', () => {
-    if (!panel.hidden) return close();
-    panel.hidden = false;
-    button.setAttribute('aria-expanded', 'true');
-  });
-  $('#image-adjustments-close')?.addEventListener('click', () => close(true));
-  document.addEventListener('pointerdown', e => {
-    if (!panel.hidden && !panel.contains(e.target) && !button.contains(e.target)) close();
-  });
-  document.addEventListener('keydown', e => {
-    if (!panel.hidden && e.key === 'Escape') { e.preventDefault(); close(true); }
-  });
-}
 function activateInCallUI() {
   const preview = $('.preview-wrap');
   if (!preview || preview.classList.contains('in-call')) return;
@@ -742,8 +745,6 @@ function activateInCallUI() {
   if (state.role === 'guest') {
     $('.preview-top').innerHTML = `<span class="patient-video-brand">Face<span class="brand-accent">to</span>ear</span>`;
     $('#self-tile')?.insertAdjacentHTML('beforeend', `<div class="self-camera-placeholder" aria-hidden="true">${icon('cameraOff', 30)}</div>`);
-  } else {
-    setupImageAdjustments();
   }
   syncSelfPreviewTile();
   setupDrawing();
@@ -848,10 +849,6 @@ function bindSetup() {
   $('#cam-device')?.addEventListener('change', e => { state.camDevice = e.target.value; initMedia(state.micDevice, state.camDevice).catch(showMediaError); });
   $('#mic-toggle')?.addEventListener('click', () => { state.micEnabled = !state.micEnabled; state.localStream?.getAudioTracks().forEach(t => t.enabled = state.micEnabled); state.meterContext?.resume().catch(() => {}); syncMediaButtons(); });
   $('#cam-toggle')?.addEventListener('click', () => setCameraEnabled(!state.camEnabled));
-  $('#smooth')?.addEventListener('input', e => state.smoothing = Number(e.target.value));
-  $('#light')?.addEventListener('input', e => state.brightness = Number(e.target.value));
-  $('#temperature')?.addEventListener('input', e => state.temperature = Number(e.target.value));
-  $('#noise-reduction')?.addEventListener('input', e => state.noiseReduction = Number(e.target.value));
   $('#generate-ambience')?.addEventListener('click', () => { generateAmbientMusic(); toggleMusicPreview(); });
   $('#music-preview-toggle')?.addEventListener('click', toggleMusicPreview);
   const musicBox = $('#music-box');
@@ -1358,6 +1355,7 @@ async function copyInvite() {
 }
 
 setupView();
+
 
 
 
