@@ -1,0 +1,105 @@
+import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { extname, resolve, sep } from 'node:path';
+import { WebSocketServer, WebSocket } from 'ws';
+
+const distRoot = resolve('dist');
+const rooms = new Map();
+const mimeTypes = {
+  '.css': 'text/css; charset=utf-8',
+  '.html': 'text/html; charset=utf-8',
+  '.ico': 'image/x-icon',
+  '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.webm': 'video/webm',
+  '.woff2': 'font/woff2',
+};
+
+const server = createServer((request, response) => {
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+  } catch {
+    response.writeHead(400).end('Bad request');
+    return;
+  }
+
+  const requestedFile = resolve(distRoot, `.${pathname}`);
+  const isInsideDist = requestedFile === distRoot || requestedFile.startsWith(`${distRoot}${sep}`);
+  const file = isInsideDist && existsSync(requestedFile) && statSync(requestedFile).isFile()
+    ? requestedFile
+    : resolve(distRoot, 'index.html');
+
+  if (!existsSync(file)) {
+    response.writeHead(503, { 'content-type': 'text/plain; charset=utf-8' }).end('App build is missing');
+    return;
+  }
+
+  response.writeHead(200, {
+    'content-type': mimeTypes[extname(file)] || 'application/octet-stream',
+    'cache-control': extname(file) === '.html' ? 'no-cache' : 'public, max-age=3600',
+    'x-content-type-options': 'nosniff',
+  });
+  createReadStream(file).pipe(response);
+});
+
+const wss = new WebSocketServer({ noServer: true, maxPayload: 1024 * 1024 });
+server.on('upgrade', (request, socket, head) => {
+  let pathname;
+  try { pathname = new URL(request.url, 'http://localhost').pathname; } catch { socket.destroy(); return; }
+  if (pathname !== '/signal') { socket.destroy(); return; }
+  wss.handleUpgrade(request, socket, head, client => wss.emit('connection', client, request));
+});
+
+wss.on('connection', socket => {
+  let room;
+  socket.on('message', raw => {
+    let message;
+    try { message = JSON.parse(raw.toString()); } catch { return; }
+
+    if (message.type === 'join') {
+      room = String(message.room || '').slice(0, 100);
+      if (!room) return socket.close(1008, 'Room required');
+
+      const peers = rooms.get(room) || new Set();
+      if (peers.size >= 2) {
+        socket.send(JSON.stringify({ type: 'full' }));
+        return;
+      }
+
+      peers.add(socket);
+      rooms.set(room, peers);
+      socket.send(JSON.stringify({ type: 'joined', peerPresent: peers.size === 2 }));
+      if (peers.size === 2) {
+        for (const peer of peers) {
+          if (peer !== socket && peer.readyState === WebSocket.OPEN) peer.send(JSON.stringify({ type: 'peer-joined' }));
+        }
+      }
+      return;
+    }
+
+    if (!room) return;
+    for (const peer of rooms.get(room) || []) {
+      if (peer !== socket && peer.readyState === WebSocket.OPEN) peer.send(raw.toString());
+    }
+  });
+
+  socket.on('close', () => {
+    if (!room) return;
+    const peers = rooms.get(room);
+    if (!peers) return;
+    peers.delete(socket);
+    if (peers.size === 0) {
+      rooms.delete(room);
+      return;
+    }
+    for (const peer of peers) {
+      if (peer.readyState === WebSocket.OPEN) peer.send(JSON.stringify({ type: 'peer-left' }));
+    }
+  });
+});
+
+const port = Number(process.env.PORT) || 5173;
+server.listen(port, '0.0.0.0', () => console.log(`Facetoear listening on ${port}`));

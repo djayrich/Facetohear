@@ -1,0 +1,1059 @@
+import './style.css';
+
+const icon = (name, size = 20) => {
+  const paths = {
+    camera: '<rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3z"/>',
+    cameraOff: '<rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3zM4 4l16 16"/>',
+    mic: '<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3m-4 0h8"/>',
+    music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+    chevron: '<path d="m6 9 6 6 6-6"/>',
+    sparkle: '<path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/><path d="m19 14 1 2.5 2 1-2 1L19 21l-1-2.5-2-1 2-1 1-2.5z"/>',
+    skin: '<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9L19 14z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',
+    temperature: '<path d="M14 14.76V5a3 3 0 0 0-6 0v9.76a5 5 0 1 0 6 0Z"/><path d="M11 11v6"/>',
+    noise: '<path d="M2 12h3l3-7 4 14 3-10 2 6 2-3h3"/>',
+    shuffle: '<path d="m18 14 4 4-4 4M18 2l4 4-4 4M2 18h2.5c2 0 3-.8 4.5-2.5l4-5c1.5-1.7 2.5-2.5 4.5-2.5H22M2 6h2.5c2 0 3 .8 4.5 2.5l1 1"/>',
+    play: '<path d="m8 5 12 7-12 7z"/>',
+    pause: '<path d="M8 5h3v14H8zM15 5h3v14h-3z"/>',
+    flowerA: '<circle cx="12" cy="6" r="3"/><circle cx="17.2" cy="9" r="3"/><circle cx="17.2" cy="15" r="3"/><circle cx="12" cy="18" r="3"/><circle cx="6.8" cy="15" r="3"/><circle cx="6.8" cy="9" r="3"/><circle cx="12" cy="12" r="2"/>',
+    flowerB: '<path d="M12 11c-2-2-2-7 0-8 2 1 2 6 0 8Zm1 1c0-3 4-6 6-5 0 3-3 7-6 5Zm0 1c3-1 7 1 7 3-2 2-7 1-7-3Zm-1 1c2 2 1 7-1 8-2-2-1-7 1-8Zm-1-1c0 3-4 6-6 5 0-3 3-7 6-5Zm0-1c-3 1-7-1-7-3 2-2 7-1 7 3Z"/><circle cx="12" cy="12" r="1.7"/>',
+    flowerC: '<path d="M12 3.5c2.4 0 3 3.3 1.8 5.2 2.4-1.6 5.4-1 5.4 1.4s-3 3-5.4 1.4c1.2 1.9.6 5.2-1.8 5.2s-3-3.3-1.8-5.2c-2.4 1.6-5.4 1-5.4-1.4s3-3 5.4-1.4C9 6.8 9.6 3.5 12 3.5Z"/><circle cx="12" cy="10.1" r="1.8"/>',
+    flowerD: '<path d="M12 4c1.3 0 2.4 2.1 2 4.2 1.7-1.4 4.1-1.4 4.8-.2.7 1.2-.5 3.2-2.6 4 2.1.8 3.3 2.8 2.6 4-.7 1.2-3.1 1.2-4.8-.2.4 2.1-.7 4.2-2 4.2s-2.4-2.1-2-4.2c-1.7 1.4-4.1 1.4-4.8.2-.7-1.2.5-3.2 2.6-4-2.1-.8-3.3-2.8-2.6-4 .7-1.2 3.1-1.2 4.8.2C9.6 6.1 10.7 4 12 4Z"/><circle cx="12" cy="12" r="1.5"/>',
+    phone: '<path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M11 18h2"/>',
+    sound: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/>',
+    end: '<path d="M4 14c4-4 12-4 16 0l-2 4-4-1-1-3a8 8 0 0 0-2 0l-1 3-4 1z"/>',
+    check: '<path d="m5 12 4 4L19 6"/>',
+    arrow: '<path d="M7 17 17 7M7 7h10v10"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    pencil: '<path d="m4 20 4.5-1 10.8-10.8a2.1 2.1 0 0 0-3-3L5.5 16 4 20zM14.5 6.5l3 3"/>',
+    eraser: '<path d="m7 21-4-4a2 2 0 0 1 0-3l9-9a2 2 0 0 1 3 0l6 6a2 2 0 0 1 0 3l-7 7H7zm0 0 6-6"/>',
+    lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/>',
+    trash: '<path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/>',
+  };
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ''}</svg>`;
+};
+
+const requestedRoom = new URLSearchParams(location.search).get('room');
+const isGuestInvite = new URLSearchParams(location.search).get('join') === '1';
+const isPatientPreview = import.meta.env.DEV && new URLSearchParams(location.search).get('patient-preview') === '1' && !navigator.mediaDevices?.getUserMedia;
+const ownedRoom = sessionStorage.getItem('facetoear-host-room');
+  const state = { localStream: null, processedStream: null, remoteStream: null, remoteVideoStream: null, remoteCameraEnabled: false, remoteParticipantPresent: false, remoteAudioPlayers: [], remoteMusicPlaying: false, pc: null, ws: null, videoSender: null, voiceSender: null, room: requestedRoom, musicFile: null, musicUrl: null, audio: null, musicVersion: 0, musicTitle: '', musicFlowerIcon: '', micEnabled: true, camEnabled: true, joined: false, callStarted: false, patientPreview: isPatientPreview, smoothing: 22, brightness: 106, temperature: 10, noiseReduction: 52, role: (isGuestInvite || isPatientPreview) && requestedRoom !== ownedRoom ? 'guest' : 'host', micDevice: '', camDevice: '' };
+const configuredShareOrigin = import.meta.env.VITE_PUBLIC_SHARE_ORIGIN?.replace(/\/+$/, '');
+const app = document.querySelector('#app');
+document.addEventListener('pointerdown', resumeBlockedRemoteVoice, true);
+document.addEventListener('keydown', resumeBlockedRemoteVoice, true);
+const musicEqMarkup = () => `<div class="music-eq" aria-hidden="true">${[11, 18, 8, 24, 14, 28, 10, 20, 13, 30, 9, 17, 26, 12, 21, 8, 29, 15, 23, 10, 18, 27, 12, 22, 9, 25, 16, 30, 11, 19, 8, 24].map((height, index) => `<i style="--bar-height:${height}px;--bar-delay:${index * -57}ms"></i>`).join('')}</div>`;
+
+function shell(content) {
+  app.innerHTML = `<header class="topbar"><a class="brand" href="/" aria-label="Facetoear">Face<span class="brand-accent">to</span>ear</a></header>${content}`;
+}
+
+function inviteUrl() {
+  const isLocalHost = ['localhost', '127.0.0.1', '::1'].includes(location.hostname);
+  const origin = import.meta.env.DEV && isLocalHost && configuredShareOrigin ? configuredShareOrigin : location.origin;
+  const url = new URL('/', origin);
+  url.searchParams.set('room', state.room);
+  url.searchParams.set('join', '1');
+  // An HTTP LAN invite is for local UX review: the remote browser can receive
+  // the host's media without requesting insecure-context camera permissions.
+  if (import.meta.env.DEV && url.protocol === 'http:' && !['localhost', '127.0.0.1', '::1'].includes(url.hostname)) {
+    url.searchParams.set('patient-preview', '1');
+  }
+  url.searchParams.set('share', crypto.randomUUID());
+  return url.href;
+}
+
+let brandPositionFrame = 0;
+let brandLayoutObserver;
+function positionBrandBeforeVideo() {
+  if (document.body.classList.contains('brand-loading')) return;
+  const brand = $('.brand');
+  const video = $('.preview-wrap');
+  if (!brand || !video) return;
+  const videoTop = video.getBoundingClientRect().top;
+  const browserChromeOffset = Math.min(40, window.innerHeight * .06);
+  const centeredTop = videoTop / 2 - browserChromeOffset;
+  brand.style.top = `${Math.max(brand.offsetHeight / 2 + 12, centeredTop)}px`;
+}
+function scheduleBrandPosition() {
+  cancelAnimationFrame(brandPositionFrame);
+  brandPositionFrame = requestAnimationFrame(positionBrandBeforeVideo);
+}
+
+function finishInitialLoading() {
+  const loader = $('#brand-loader');
+  if (!loader || loader.classList.contains('is-exiting')) return;
+  requestAnimationFrame(() => {
+    const brand = $('.topbar .brand');
+    const video = $('.preview-wrap');
+    const videoTop = video?.getBoundingClientRect().top || 0;
+    const browserChromeOffset = Math.min(40, window.innerHeight * .06);
+    const centeredTop = videoTop / 2 - browserChromeOffset;
+    const targetTop = brand ? Math.max(brand.offsetHeight / 2 + 12, centeredTop) : window.innerHeight * .18;
+    brand?.classList.add('brand-shifting');
+    if (brand) brand.style.top = `${targetTop}px`;
+    document.body.classList.remove('brand-loading');
+    loader.classList.add('is-exiting');
+    window.setTimeout(() => { loader.remove(); brand?.classList.remove('brand-shifting'); }, 900);
+  });
+}
+
+function setupView() {
+  document.body.classList.add('setup-mode', 'brand-loading');
+  const joining = state.role === 'guest';
+  shell(`<main class="setup-wrap ${joining ? 'join-wrap' : ''}">
+    <section class="setup-card"><div class="card-head"></div>
+      <div class="device-row"><label>${icon('mic', 14)}<span>Microfone</span><select id="mic-device"><option value="">A selecionar…</option></select>${icon('chevron', 13)}</label><label>${icon('camera', 14)}<span>Câmara</span><select id="cam-device"><option value="">A selecionar…</option></select>${icon('chevron', 13)}</label></div>
+      <div class="camera-layout"><div class="adjustment-side"><label class="adjustment-control" title="Suavização da pele">${icon('skin', 22)}<input id="smooth" type="range" min="0" max="55" value="22" aria-label="Suavização da pele"></label><label class="adjustment-control" title="Luz">${icon('sun', 22)}<input id="light" type="range" min="90" max="125" value="106" aria-label="Ajuste de luz"></label></div><div class="preview-wrap"><video id="preview" autoplay playsinline muted></video><div class="preview-gradient"></div><div id="preview-state" class="preview-state"><div class="cam-icon">${icon('camera', 24)}</div><span>Ativa a tua câmara para começar</span><button class="text-action" id="enable-media">ativar câmara e microfone ${icon('arrow', 13)}</button></div><div class="preview-top"><button class="flip-btn" id="refresh-devices" title="Atualizar dispositivos" aria-label="Atualizar dispositivos">↻</button></div><div class="preview-bottom"><span class="preview-name">A tua pré-visualização</span><div class="preview-controls"><button id="mic-toggle" class="round-control" title="Microfone">${icon('mic', 17)}</button><button id="cam-toggle" class="round-control" title="Câmara">${icon('camera', 17)}</button></div></div></div><div class="adjustment-side"><label class="adjustment-control" title="Temperatura de cor">${icon('temperature', 22)}<input id="temperature" type="range" min="-50" max="50" value="10" aria-label="Temperatura de cor, frio a quente"></label><label class="adjustment-control" title="Redução de ruído">${icon('noise', 22)}<input id="noise-reduction" type="range" min="0" max="70" value="52" aria-label="Redução de ruído"></label></div></div>
+    </section>
+  </main>`);
+  if (state.patientPreview) $('#preview-state').innerHTML = `<div class="cam-icon">${icon('camera', 24)}</div><span>A ligar à chamada…</span>`;
+  app.insertAdjacentHTML('beforeend', '<div class="brand-loader" id="brand-loader" aria-hidden="true"><div class="brand-loader-shade"></div></div>');
+  scheduleBrandPosition();
+  window.addEventListener('resize', scheduleBrandPosition, { passive: true });
+  window.addEventListener('scroll', scheduleBrandPosition, { passive: true });
+  if (window.ResizeObserver) {
+    brandLayoutObserver = new ResizeObserver(scheduleBrandPosition);
+    brandLayoutObserver.observe($('.preview-wrap'));
+    brandLayoutObserver.observe($('.setup-card'));
+  }
+  document.fonts?.ready.then(scheduleBrandPosition);
+  bindSetup();
+  if (state.role === 'guest' && state.patientPreview) { state.camEnabled = false; state.micEnabled = false; startCall(); }
+  else if (state.role === 'guest') { state.camEnabled = true; state.micEnabled = true; initMedia().catch(showMediaError); startCall(); }
+  else { createInviteLink(); initMedia().catch(showMediaError); startCall(); }
+}
+
+const $ = s => document.querySelector(s);
+async function initMedia(micDevice = state.micDevice, camDevice = state.camDevice) {
+  if (!navigator.mediaDevices?.getUserMedia) return;
+  state.localStream?.getTracks().forEach(t => t.stop());
+  const wantMic = state.micEnabled;
+  const wantCamera = state.camEnabled;
+  const audio = { ...(micDevice ? { deviceId: { exact: micDevice } } : {}), echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+  const video = { ...(camDevice ? { deviceId: { exact: camDevice } } : { facingMode: 'user' }), width: { ideal: 1280 }, height: { ideal: 720 } };
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio, video });
+  } catch (combinedError) {
+    const tracks = [];
+    try { tracks.push(...(await navigator.mediaDevices.getUserMedia({ audio, video: false })).getAudioTracks()); } catch {}
+    try { tracks.push(...(await navigator.mediaDevices.getUserMedia({ audio: false, video })).getVideoTracks()); } catch {}
+    if (!tracks.length) throw combinedError;
+    stream = new MediaStream(tracks);
+  }
+  const audioTrack = stream.getAudioTracks()[0];
+  const videoTrack = stream.getVideoTracks()[0];
+  state.micEnabled = Boolean(audioTrack) && wantMic;
+  state.camEnabled = Boolean(videoTrack) && wantCamera;
+  audioTrack && (audioTrack.enabled = state.micEnabled);
+  videoTrack && (videoTrack.enabled = state.camEnabled);
+  state.micDevice = micDevice || audioTrack?.getSettings().deviceId || '';
+  state.camDevice = camDevice || videoTrack?.getSettings().deviceId || '';
+  state.localStream = stream;
+  const missingDevices = [...(!audioTrack ? ['microfone'] : []), ...(!videoTrack ? ['câmara'] : [])];
+  setMediaDeviceFallback(missingDevices);
+  state.denoisePrevious = null;
+  const preview = $('#preview'); if (preview) { preview.srcObject = state.previewStream || stream; preview.play().catch(() => {}); $('#preview-state')?.classList.add('gone'); }
+  $('#start-call') && ($('#start-call').disabled = state.role !== 'guest' && !state.room);
+  $('#enable-media')?.addEventListener('click', () => initMedia().catch(showMediaError));
+  syncMediaButtons();
+  syncDeviceOptions();
+  if (audioTrack) setupMicMeter(stream);
+  if (videoTrack && !state.processor) setupProcessor();
+  if ($('#preview') && state.previewStream) $('#preview').srcObject = state.previewStream;
+  await syncLocalTracksToPeer();
+}
+async function syncLocalTracksToPeer() {
+  if (!state.pc) return;
+  const hasVideo = Boolean(state.localStream?.getVideoTracks().length);
+  const videoTrack = hasVideo ? state.previewStream?.getVideoTracks()[0] || null : null;
+  const audioTrack = state.localStream?.getAudioTracks()[0] || null;
+  if (videoTrack) videoTrack.enabled = state.camEnabled;
+  if (audioTrack) audioTrack.enabled = state.micEnabled;
+  state.processedStream = videoTrack ? state.previewStream : null;
+  await Promise.all([
+    state.videoSender?.replaceTrack(videoTrack),
+    state.voiceSender?.replaceTrack(audioTrack),
+  ]);
+  sendAnnotation({ type: 'camera-state', enabled: state.camEnabled });
+  const selfVideo = $('#self-video');
+  if (selfVideo) {
+    selfVideo.srcObject = videoTrack ? state.previewStream : null;
+    if (videoTrack) selfVideo.play().catch(() => {});
+  }
+  syncSelfPreviewTile();
+}
+function setupMicMeter(stream) {
+  try {
+    state.meterSource?.disconnect();
+    state.meterContext ||= new AudioContext();
+    state.meterAnalyser ||= state.meterContext.createAnalyser();
+    state.meterAnalyser.fftSize = 512;
+    state.meterAnalyser.smoothingTimeConstant = 0.42;
+    state.meterSource = state.meterContext.createMediaStreamSource(new MediaStream(stream.getAudioTracks()));
+    state.meterSource.connect(state.meterAnalyser);
+    state.meterContext.resume().catch(() => {});
+    if (state.meterFrame) return;
+    const samples = new Uint8Array(state.meterAnalyser.fftSize);
+    const tick = () => {
+      state.meterAnalyser?.getByteTimeDomainData(samples);
+      let sum = 0;
+      for (let i = 0; i < samples.length; i++) { const n = (samples[i] - 128) / 128; sum += n * n; }
+      const rms = Math.sqrt(sum / samples.length);
+      const level = state.micEnabled ? Math.max(0, Math.min(1, (rms - 0.004) * 9.5)) : 0;
+      const size = 1 + level * 0.2;
+      const halo = 7 + level * 25;
+      for (const button of [$('#mic-toggle'), $('#call-mic')]) {
+        if (!button) continue;
+        button.classList.toggle('mic-speaking', level > 0.06);
+        button.style.setProperty('--mic-level', level.toFixed(2));
+        button.style.transform = `scale(${size.toFixed(3)})`;
+        button.style.boxShadow = level > 0.06 ? `0 0 ${halo.toFixed(1)}px rgba(198, 164, 235, ${(0.3 + level * 0.55).toFixed(2)}), 0 0 0 ${(2 + level * 7).toFixed(1)}px rgba(198, 164, 235, ${(0.12 + level * 0.25).toFixed(2)})` : '';
+      }
+      state.meterFrame = requestAnimationFrame(tick);
+    };
+    state.meterFrame = requestAnimationFrame(tick);
+  } catch (error) { console.warn('O indicador de nível do microfone não ficou disponível.', error); }
+}
+async function syncDeviceOptions() {
+  if (!navigator.mediaDevices?.enumerateDevices) return;
+  const devices = await navigator.mediaDevices.enumerateDevices();
+  for (const [kind, id] of [['audioinput', 'mic-device'], ['videoinput', 'cam-device']]) {
+    const select = $(`#${id}`); if (!select) continue;
+    const selected = kind === 'audioinput' ? state.micDevice : state.camDevice;
+    const options = devices.filter(d => d.kind === kind).map((d, i) => `<option value="${d.deviceId}" ${d.deviceId === selected ? 'selected' : ''}>${escapeText(d.label || `${kind === 'audioinput' ? 'Microfone' : 'Câmara'} ${i + 1}`)}</option>`).join('');
+    select.innerHTML = options || '<option value="">Dispositivo indisponível</option>';
+  }
+}
+function escapeText(value) { const el = document.createElement('span'); el.textContent = value; return el.innerHTML; }
+function setMediaDeviceFallback(missing = []) {
+  const row = $('.device-row');
+  if (!row) return;
+  row.classList.toggle('needs-config', missing.length > 0);
+  if (missing.length === 2) row.dataset.issue = 'Não foi possível ativar o microfone nem a câmara. Escolhe as origens.';
+  else if (missing.length) row.dataset.issue = `Não foi possível ativar ${missing[0] === 'microfone' ? 'o microfone' : 'a câmara'}. Escolhe outra origem.`;
+  else delete row.dataset.issue;
+}
+function showMediaError() {
+  setMediaDeviceFallback(['microfone', 'câmara']);
+  syncDeviceOptions().catch(() => {});
+  const e = $('#preview-state');
+  if (e) { e.classList.remove('gone'); e.querySelector('span').textContent = 'Permite o acesso ou escolhe os dispositivos abaixo'; }
+  const retry = $('#enable-media');
+  if (retry) retry.innerHTML = `tentar novamente ${icon('arrow', 13)}`;
+  finishInitialLoading();
+}
+function setupProcessor() {
+  state.processor = true;
+  const canvas = document.createElement('canvas'); canvas.width = 960; canvas.height = 540; state.canvas = canvas;
+  state.previewStream = canvas.captureStream(24);
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const soft = document.createElement('canvas'); soft.width = 480; soft.height = 270; const sctx = soft.getContext('2d', { willReadFrequently: true });
+  const video = document.createElement('video'); video.muted = true; video.playsInline = true; state.sourceVideo = video;
+  const draw = () => {
+    if (state.localStream && video.srcObject !== state.localStream) { video.srcObject = state.localStream; video.play().catch(() => {}); }
+    if (video.readyState >= 2) {
+      const smooth = state.smoothing / 100;
+      const noise = state.noiseReduction / 100;
+      const temp = state.temperature / 100;
+      const grade = `brightness(${state.brightness / 100}) contrast(1.055) saturate(1.045)`;
+      const tint = temp >= 0 ? 'rgb(255 171 86)' : 'rgb(97 164 255)';
+      const tintAlpha = Math.abs(temp) * .22;
+      ctx.filter = grade; ctx.drawImage(video, 0, 0, canvas.width, canvas.height); ctx.filter = 'none';
+      ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = tintAlpha; ctx.fillStyle = tint; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+      sctx.filter = `blur(${.4 + noise * 2.2}px) ${grade}`; sctx.drawImage(video, 0, 0, soft.width, soft.height); sctx.filter = 'none';
+      sctx.globalCompositeOperation = 'soft-light'; sctx.globalAlpha = tintAlpha; sctx.fillStyle = tint; sctx.fillRect(0, 0, soft.width, soft.height); sctx.globalAlpha = 1; sctx.globalCompositeOperation = 'source-over';
+      if (noise > 0) {
+        const frame = sctx.getImageData(0, 0, soft.width, soft.height);
+        const pixels = frame.data;
+        const previous = state.denoisePrevious;
+        if (previous?.length === pixels.length) {
+          const threshold = 5 + noise * 22;
+          const temporalMix = noise * .58;
+          for (let i = 0; i < pixels.length; i += 4) {
+            const dr = Math.abs(pixels[i] - previous[i]);
+            const dg = Math.abs(pixels[i + 1] - previous[i + 1]);
+            const db = Math.abs(pixels[i + 2] - previous[i + 2]);
+            if ((dr + dg + db) / 3 < threshold) {
+              pixels[i] = pixels[i] * (1 - temporalMix) + previous[i] * temporalMix;
+              pixels[i + 1] = pixels[i + 1] * (1 - temporalMix) + previous[i + 1] * temporalMix;
+              pixels[i + 2] = pixels[i + 2] * (1 - temporalMix) + previous[i + 2] * temporalMix;
+            }
+          }
+        }
+        state.denoisePrevious = pixels.slice();
+        sctx.putImageData(frame, 0, 0);
+      } else state.denoisePrevious = null;
+      const blend = smooth * .27 + noise * .12;
+      if (blend > 0) { ctx.globalAlpha = blend; ctx.drawImage(soft, 0, 0, canvas.width, canvas.height); ctx.globalAlpha = 1; }
+    }
+    state.raf = requestAnimationFrame(draw);
+  };
+  draw();
+}
+function syncMediaButtons() {
+  $('#mic-toggle')?.classList.toggle('off', !state.micEnabled);
+  $('#cam-toggle')?.classList.toggle('off', !state.camEnabled);
+  $('#call-cam')?.classList.toggle('muted', !state.camEnabled);
+  $('.preview-wrap')?.classList.toggle('camera-off', !state.camEnabled);
+  syncSelfPreviewTile();
+}
+function syncSelfPreviewTile() {
+  const tile = $('#self-tile'), video = $('#self-video');
+  if (!tile || !video) return;
+  if (video.dataset.tileEventsBound !== 'true') {
+    video.dataset.tileEventsBound = 'true';
+    for (const eventName of ['loadeddata', 'playing', 'emptied', 'error']) video.addEventListener(eventName, () => syncSelfPreviewTile());
+  }
+  const track = state.localStream?.getVideoTracks().find(item => item.readyState !== 'ended');
+  const hasVideoTrack = Boolean(track && state.camEnabled);
+  const shouldShow = state.role === 'guest' || Boolean(hasVideoTrack && state.remoteParticipantPresent);
+  tile.classList.toggle('hidden', !shouldShow);
+  if (!shouldShow) return;
+  const stream = hasVideoTrack ? (state.previewStream?.getVideoTracks().length ? state.previewStream : state.localStream) : null;
+  if (video.srcObject !== stream) video.srcObject = stream;
+  const hasCameraImage = Boolean(stream && video.readyState >= 2 && video.videoWidth > 0);
+  tile.classList.toggle('camera-placeholder', !hasCameraImage);
+  if (stream) video.play().catch(() => {});
+}
+function showRemoteParticipantVideo() {
+  if (!state.remoteCameraEnabled || !state.remoteVideoStream) return;
+  const video = $('#remote-video');
+  if (!video) return;
+  state.remoteParticipantPresent = true;
+  $('.preview-wrap')?.classList.remove('remote-camera-off');
+  $('.call-stage')?.classList.remove('remote-camera-off');
+  video.srcObject = state.remoteVideoStream;
+  video.classList.add('connected');
+  video.play().catch(() => {});
+  $('#preview')?.classList.add('local-preview-hidden');
+  $('#preview-state')?.classList.add('gone');
+  syncSelfPreviewTile();
+  $('#call-invite-overlay')?.remove();
+}
+function showRemoteParticipantStage() {
+  if (!state.remoteParticipantPresent || (state.remoteCameraEnabled && state.remoteVideoStream)) return;
+  $('.preview-wrap')?.classList.add('remote-camera-off');
+  $('.call-stage')?.classList.add('remote-camera-off');
+  $('#preview')?.classList.add('local-preview-hidden');
+  $('#preview-state')?.classList.add('gone');
+  syncSelfPreviewTile();
+  $('#call-invite-overlay')?.remove();
+}
+function syncRemoteParticipantStage() {
+  if (state.remoteCameraEnabled && state.remoteVideoStream) showRemoteParticipantVideo();
+  else showRemoteParticipantStage();
+}
+function setRemoteMusicIndicator(playing) {
+  state.remoteMusicPlaying = Boolean(playing);
+  const panel = $('#music-volume-wrap');
+  panel?.classList.toggle('hidden', !state.remoteMusic && !state.remoteMusicPlaying);
+  panel?.classList.toggle('is-playing', state.remoteMusicPlaying);
+  if (state.remoteMusicPlaying) tryPlayRemoteMusic();
+}
+function tryPlayRemoteMusic() {
+  const player = state.remoteMusic;
+  if (!player || !state.remoteMusicPlaying || !player.paused) return;
+  player.play().then(() => { delete player.dataset.autoplayBlocked; }).catch(() => { player.dataset.autoplayBlocked = 'true'; });
+}
+function sendMusicState(playing = Boolean(state.audio && !state.audio.paused)) {
+  if (state.role !== 'host') return;
+  const payload = { type: 'music-state', playing: Boolean(playing), title: state.musicTitle || 'Som de fundo', flower: state.musicFlowerIcon };
+  sendAnnotation(payload);
+  if (state.ws?.readyState === WebSocket.OPEN) state.ws.send(JSON.stringify(payload));
+}
+function applyMusicState(payload) {
+  if (payload.title) {
+    const musicName = $('#call-music-name');
+    if (musicName) musicName.textContent = payload.title;
+  }
+  const musicIcon = $('#remote-music-icon');
+  if (musicIcon) musicIcon.innerHTML = icon(payload.flower || 'music', 18);
+  setMusicEq(Boolean(payload.playing));
+  if (state.role === 'guest') setRemoteMusicIndicator(Boolean(payload.playing));
+}
+function resumeBlockedRemoteVoice() {
+  for (const player of state.remoteAudioPlayers) {
+    if (player === state.remoteMusic) {
+      if (!state.remoteMusicPlaying || !player.paused) continue;
+    } else if (player.dataset.autoplayBlocked !== 'true') continue;
+    player.play().then(() => { delete player.dataset.autoplayBlocked; }).catch(() => {});
+  }
+}
+function setCameraEnabled(enabled) {
+  state.camEnabled = enabled;
+  state.localStream?.getVideoTracks().forEach(track => { track.enabled = enabled; });
+  state.processedStream?.getVideoTracks().forEach(track => { track.enabled = enabled; });
+  syncMediaButtons();
+  sendAnnotation({ type: 'camera-state', enabled });
+}
+function createInviteLink() {
+  state.room ||= crypto.randomUUID();
+  sessionStorage.setItem('facetoear-host-room', state.room);
+  const url = new URL(location.href); url.searchParams.set('room', state.room); url.searchParams.delete('join'); history.replaceState({}, '', url);
+  if ($('#start-call')) $('#start-call').disabled = !state.localStream;
+}
+function generateAmbientMusic(autoPlay = false) {
+  stopMusicPreview();
+  const moods = [
+    { title: 'Crystal Keys', style: 'piano', nature: false, beat: 4, pace: 4.8, chords: [[0, 4, 7], [9, 12, 16], [5, 9, 12], [7, 11, 14]] },
+    { title: 'Velvet Strings', style: 'strings', nature: false, beat: 5, pace: 8, chords: [[0, 4, 7, 11], [5, 9, 12, 16], [9, 12, 16, 19], [7, 11, 14, 18]] },
+    { title: 'Rain on Cedar', style: 'rain', nature: true, beat: 4, pace: 8.5, chords: [[0, 4, 7], [5, 9, 12], [9, 12, 16], [0, 4, 7]] },
+    { title: 'Moonlit Koto', style: 'koto', nature: false, beat: 6, pace: 2.7, chords: [[0, 2, 7], [5, 7, 12], [7, 9, 14], [0, 2, 7]] },
+    { title: 'Temple Garden', style: 'koto', nature: true, beat: 5, pace: 4.1, chords: [[0, 2, 7], [7, 9, 14], [5, 7, 12], [0, 2, 7]] },
+    { title: 'Lotus Bansuri', style: 'bansuri', nature: false, beat: 4, pace: 7.4, chords: [[0, 3, 7], [5, 8, 12], [7, 10, 14], [0, 3, 7]] },
+    { title: 'Dawn Tabla', style: 'tabla', nature: true, beat: 6, pace: 3.4, chords: [[0, 3, 7], [7, 10, 14], [5, 8, 12], [0, 3, 7]] },
+    { title: 'Earth Resonance', style: 'didgeridoo', nature: false, beat: 3, pace: 9, chords: [[0, 7, 12], [5, 12, 17], [7, 14, 19], [0, 7, 12]] },
+    { title: 'Mountain Om', style: 'om', nature: true, beat: 4, pace: 11, chords: [[0, 5, 7], [7, 12, 14], [5, 10, 12], [0, 5, 7]] },
+  ];
+  const choices = moods.filter(mood => mood.title !== state.musicTitle);
+  const mood = choices[Math.floor(Math.random() * choices.length)];
+  state.musicTitle = mood.title;
+  const flowers = ['flowerA', 'flowerB', 'flowerC', 'flowerD'].filter(name => name !== state.musicFlowerIcon);
+  state.musicFlowerIcon = flowers[Math.floor(Math.random() * flowers.length)];
+  const sampleRate = 22050;
+  const duration = 72;
+  const count = sampleRate * duration;
+  const buffer = new ArrayBuffer(44 + count * 4);
+  const view = new DataView(buffer);
+  const write = (offset, text) => { for (let i = 0; i < text.length; i++) view.setUint8(offset + i, text.charCodeAt(i)); };
+  write(0, 'RIFF'); view.setUint32(4, 36 + count * 4, true); write(8, 'WAVE');
+  write(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 2, true);
+  view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 4, true); view.setUint16(32, 4, true); view.setUint16(34, 16, true);
+  write(36, 'data'); view.setUint32(40, count * 4, true);
+  const rootsMidi = ['didgeridoo', 'om'].includes(mood.style) ? [38, 40, 43, 45, 47] : [43, 45, 47, 48, 50, 52, 53];
+  const root = 432 * Math.pow(2, (rootsMidi[Math.floor(Math.random() * rootsMidi.length)] - 69) / 12);
+  const chords = [...mood.chords, mood.chords[0]];
+  const scale = mood.style === 'koto' ? [12, 14, 17, 19, 21, 24, 26, 29] : ['bansuri', 'tabla'].includes(mood.style) ? [12, 15, 17, 19, 22, 24, 27] : [12, 14, 16, 19, 21, 24];
+  const pianoNotes = Array.from({ length: 32 }, () => scale[Math.floor(Math.random() * scale.length)]);
+  const noteInterval = mood.pace;
+  let windNoise = 0, waterNoise = 0, tablaNoise = 0;
+  const chordPad = (semitones, t) => {
+    let value = 0;
+    for (const semitone of semitones) {
+      const frequency = root * Math.pow(2, semitone / 12);
+      const drift = .11 * Math.sin(2 * Math.PI * t / 24 + semitone * .2);
+      const body = mood.style === 'strings' ? .028 : mood.style === 'piano' || mood.style === 'rain' ? .008 : mood.style === 'koto' ? .004 : mood.style === 'bansuri' ? .007 : mood.style === 'tabla' ? .019 : mood.style === 'didgeridoo' ? .002 : .015;
+      value += body * Math.sin(2 * Math.PI * frequency * t + drift);
+      if (mood.style === 'strings') value += .012 * Math.sin(2 * Math.PI * frequency * 1.004 * t + drift + .25);
+      if (['piano', 'rain', 'strings'].includes(mood.style)) value += .004 * Math.sin(2 * Math.PI * frequency * 2 * t + drift);
+    }
+    return value;
+  };
+  for (let i = 0; i < count; i++) {
+    const t = i / sampleRate;
+    const blockDuration = duration / (chords.length - 1);
+    const block = Math.min(chords.length - 1, Math.floor(t / blockDuration));
+    const blockProgress = t - block * blockDuration;
+    const crossfade = Math.max(0, Math.min(1, (blockProgress - (blockDuration - 1.8)) / 1.8));
+    const blend = crossfade * crossfade * (3 - 2 * crossfade);
+    const padNow = chordPad(chords[block], t);
+    const padNext = blend > 0 ? chordPad(chords[(block + 1) % chords.length], t) : padNow;
+    const pad = (padNow * (1 - blend) + padNext * blend) * (.78 + .14 * Math.sin(2 * Math.PI * t / 36) + .08 * Math.sin(2 * Math.PI * t / 24 + .4));
+    const bassSemitone = chords[block][0];
+    const bassNextSemitone = chords[Math.min(block + 1, chords.length - 1)][0];
+    const bassFrequency = root * Math.pow(2, bassSemitone / 12) / 2;
+    const bassNextFrequency = root * Math.pow(2, bassNextSemitone / 12) / 2;
+    const bassGain = ['piano', 'rain', 'strings'].includes(mood.style) ? .014 : mood.style === 'tabla' ? .02 : .003;
+    const bassNow = bassGain * Math.sin(2 * Math.PI * bassFrequency * t) + bassGain * .3 * Math.sin(2 * Math.PI * bassFrequency * 2 * t);
+    const bassNext = bassGain * Math.sin(2 * Math.PI * bassNextFrequency * t) + bassGain * .3 * Math.sin(2 * Math.PI * bassNextFrequency * 2 * t);
+    const bass = ['didgeridoo', 'om'].includes(mood.style) ? 0 : (bassNow * (1 - blend) + bassNext * blend) * (.88 + .12 * Math.sin(2 * Math.PI * t / 30));
+    const noteIndex = Math.floor(t / noteInterval);
+    let piano = 0;
+    if (['piano', 'rain', 'koto'].includes(mood.style)) {
+      const noteStart = noteIndex * noteInterval;
+      const elapsed = t - noteStart;
+      const frequency = root * Math.pow(2, pianoNotes[noteIndex % pianoNotes.length] / 12);
+      const decay = mood.style === 'koto' ? 2.5 : mood.style === 'rain' ? 1.25 : 1.55;
+      const envelope = (1 - Math.exp(-elapsed * 34)) * Math.exp(-elapsed * decay);
+      const gain = mood.style === 'koto' ? .085 : mood.style === 'rain' ? .028 : .068;
+      piano = envelope * (gain * Math.sin(2 * Math.PI * frequency * t) + gain * .46 * Math.sin(2 * Math.PI * frequency * 2 * t + .14) + gain * .19 * Math.sin(2 * Math.PI * frequency * 3 * t + .31));
+    }
+    let accent = 0;
+    if (mood.style === 'koto') {
+      const bellCycle = t % 12;
+      const bellElapsed = bellCycle - 1.5 - (t % 36 < 18 ? 0 : 4);
+      if (bellElapsed > 0) {
+        const bellFreq = root * Math.pow(2, [19, 24, 26][Math.floor(t / 12) % 3] / 12);
+        const bellEnv = Math.exp(-bellElapsed * .62);
+        accent += bellEnv * (.016 * Math.sin(2 * Math.PI * bellFreq * bellElapsed) + .007 * Math.sin(2 * Math.PI * bellFreq * 2.76 * bellElapsed));
+      }
+    } else if (mood.style === 'bansuri') {
+      const fluteCycle = t % 10;
+      const fluteElapsed = fluteCycle - 1 - (t % 30 < 15 ? 0 : 3);
+      if (fluteElapsed > 0) {
+        const fluteFreq = root * Math.pow(2, scale[Math.floor(t / 10) % scale.length] / 12);
+        const breath = Math.min(1, fluteElapsed * 1.3) * Math.min(1, (10 - fluteCycle) * .48);
+        const vibrato = .008 * Math.sin(2 * Math.PI * 4.6 * t);
+        accent += breath * (.039 * Math.sin(2 * Math.PI * fluteFreq * t + vibrato) + .006 * Math.sin(2 * Math.PI * fluteFreq * 2 * t));
+      }
+    } else if (mood.style === 'tabla') {
+      const fluteCycle = t % 13;
+      if (fluteCycle > 2 && fluteCycle < 7.5) {
+        const fluteFreq = root * Math.pow(2, scale[Math.floor(t / 13) % scale.length] / 12);
+        const breath = Math.min(1, (fluteCycle - 2) * 1.2) * Math.min(1, (7.5 - fluteCycle) * .45);
+        accent += breath * .026 * Math.sin(2 * Math.PI * fluteFreq * t + .006 * Math.sin(2 * Math.PI * 5 * t));
+      }
+      const tablaPhase = t % 1.22;
+      if (tablaPhase < .14) {
+        tablaNoise = tablaNoise * .35 + (Math.random() * 2 - 1) * .65;
+        const strokeEnv = Math.exp(-tablaPhase * 19);
+        const tablaFreq = tablaPhase < .055 ? 118 : 206;
+        accent += strokeEnv * (.008 * tablaNoise + .019 * Math.sin(2 * Math.PI * tablaFreq * t));
+      } else tablaNoise *= .92;
+    } else if (mood.style === 'didgeridoo') {
+      const low = root / 4;
+      const pulse = .58 + .42 * (Math.sin(2 * Math.PI * .18 * t) * .5 + .5);
+      const throat = .5 + .5 * Math.sin(2 * Math.PI * .31 * t);
+      accent += pulse * (.046 * Math.sin(2 * Math.PI * low * t) + (.01 + throat * .018) * Math.sin(2 * Math.PI * low * 2.01 * t) + .009 * Math.sin(2 * Math.PI * low * 3.97 * t));
+    } else if (mood.style === 'om') {
+      const cycle = t % 20;
+      const syllable = cycle / 20;
+      const ah = Math.exp(-Math.pow((syllable - .22) / .18, 2));
+      const oh = Math.exp(-Math.pow((syllable - .58) / .2, 2));
+      const mm = Math.exp(-Math.pow((syllable - .86) / .12, 2));
+      const vowel = Math.max(ah, oh, mm);
+      const voiceBase = root / 2;
+      const formants = (.018 * Math.sin(2 * Math.PI * voiceBase * t) + .012 * Math.sin(2 * Math.PI * voiceBase * 2 * t) + .008 * Math.sin(2 * Math.PI * voiceBase * 3 * t) + (ah * .004 + oh * .008 + mm * .002) * Math.sin(2 * Math.PI * voiceBase * 5 * t));
+      accent += vowel * formants;
+    }
+    let nature = 0;
+    if (mood.nature) {
+      const random = Math.random() * 2 - 1;
+      windNoise = windNoise * .997 + random * .003;
+      waterNoise = waterNoise * .94 + random * .06;
+      nature = windNoise * .014 + (waterNoise - windNoise) * .004;
+    }
+    const sample = pad + piano + bass + accent + nature;
+    const fade = Math.min(1, t / 4, (duration - t) / 4);
+    const left = Math.max(-1, Math.min(1, sample + .0035 * fade * Math.sin(2 * Math.PI * 216 * t)));
+    const right = Math.max(-1, Math.min(1, sample + .0035 * fade * Math.sin(2 * Math.PI * (216 + mood.beat) * t)));
+    view.setInt16(44 + i * 4, left * 32767, true);
+    view.setInt16(46 + i * 4, right * 32767, true);
+  }
+  state.musicVersion++;
+  const fileTitle = state.musicTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  state.musicFile = new File([buffer], `facetoear-${fileTitle}.wav`, { type: 'audio/wav' });
+  if ($('#music-label')) $('#music-label').textContent = state.musicTitle;
+  if ($('#call-music-name')) $('#call-music-name').textContent = state.musicTitle;
+  const flower = $('#music-box .music-icon'); if (flower) flower.innerHTML = icon(state.musicFlowerIcon, 20);
+  if (state.callStarted && state.audio) setCallMusicSource(state.musicFile, autoPlay);
+}
+function stopMusicPreview() {
+  state.previewAudio?.pause();
+  if (state.musicEqFrame) cancelAnimationFrame(state.musicEqFrame);
+  state.musicEqFrame = null;
+  state.musicEqSource?.disconnect(); state.musicEqSource = null;
+  if (state.previewAudioUrl) URL.revokeObjectURL(state.previewAudioUrl);
+  state.previewAudio = null; state.previewAudioUrl = null; state.previewAudioFile = null;
+  setMusicEq(false);
+  const button = $('#music-preview-toggle'); if (button) { button.innerHTML = icon('play', 18); button.title = 'Pré-ouvir música'; button.setAttribute('aria-label', button.title); }
+}
+async function toggleMusicPreview() {
+  if (!state.musicFile) return;
+  if (state.previewAudioFile !== state.musicFile) {
+    stopMusicPreview(); state.previewAudioFile = state.musicFile;
+    state.previewAudioUrl = URL.createObjectURL(state.musicFile);
+    state.previewAudio = new Audio(state.previewAudioUrl); state.previewAudio.loop = true;
+  }
+  if (state.previewAudio.paused) {
+    try { startMusicEqMeter(state.previewAudio); await state.musicEqContext?.resume(); await state.previewAudio.play(); setMusicEq(true); const button = $('#music-preview-toggle'); if (button) { button.innerHTML = icon('pause', 18); button.title = 'Pausar música'; button.setAttribute('aria-label', button.title); } }
+    catch { stopMusicPreview(); }
+  } else { state.previewAudio.pause(); stopMusicEqMeter(); setMusicEq(false); const button = $('#music-preview-toggle'); if (button) { button.innerHTML = icon('play', 18); button.title = 'Pré-ouvir música'; button.setAttribute('aria-label', button.title); } }
+}
+function startMusicEqMeter(audio) {
+  if (!audio || state.musicEqSource) return;
+  try {
+    state.musicEqContext ||= new AudioContext();
+    state.musicEqAnalyser ||= state.musicEqContext.createAnalyser();
+    state.musicEqAnalyser.fftSize = 1024;
+    state.musicEqAnalyser.smoothingTimeConstant = .68;
+    state.musicEqSource = state.musicEqContext.createMediaElementSource(audio);
+    state.musicEqSource.connect(state.musicEqAnalyser);
+    state.musicEqAnalyser.connect(state.musicEqContext.destination);
+  } catch (error) { console.warn('O EQ visual não ficou disponível.', error); }
+}
+function stopMusicEqMeter() {
+  if (state.musicEqFrame) cancelAnimationFrame(state.musicEqFrame);
+  state.musicEqFrame = null;
+}
+function updateMusicEqMeter(audio, analyser = state.musicEqAnalyser) {
+  const bars = [...document.querySelectorAll('#music-box .music-eq i')];
+  if (!analyser || !bars.length || (audio !== state.previewAudio && audio !== state.audio) || audio.paused) { state.musicEqFrame = null; return; }
+  const spectrum = new Uint8Array(analyser.frequencyBinCount);
+  const levels = bars.map(() => 0);
+  const draw = () => {
+    if ((audio !== state.previewAudio && audio !== state.audio) || audio.paused) { state.musicEqFrame = null; return; }
+    analyser.getByteFrequencyData(spectrum);
+    const maxBin = spectrum.length - 1;
+    bars.forEach((bar, i) => {
+      const start = Math.floor((Math.pow(2, i / bars.length * 8) - 1) / 255 * maxBin);
+      const end = Math.max(start + 1, Math.floor((Math.pow(2, (i + 1) / bars.length * 8) - 1) / 255 * maxBin));
+      let total = 0;
+      for (let bin = start; bin < Math.min(end, spectrum.length); bin++) total += spectrum[bin];
+      const average = total / Math.max(1, Math.min(end, spectrum.length) - start) / 255;
+      levels[i] = levels[i] * .72 + Math.min(1, average * 2.4) * .28;
+      bar.style.transform = `scaleY(${(.18 + levels[i] * 1.12).toFixed(3)})`;
+      bar.style.opacity = (.3 + levels[i] * .7).toFixed(2);
+    });
+    state.musicEqFrame = requestAnimationFrame(draw);
+  };
+  draw();
+}
+function setMusicEq(playing) {
+  $('#music-box')?.classList.toggle('is-playing', playing);
+  $('#music-volume-wrap')?.classList.toggle('is-playing', playing);
+  if (playing && state.previewAudio) updateMusicEqMeter(state.previewAudio, state.musicEqAnalyser);
+  else if (playing && state.role === 'host' && state.audio) updateMusicEqMeter(state.audio, state.callMusicAnalyser);
+  else if (!playing) stopMusicEqMeter();
+}
+function updateCallMusicButton(playing) {
+  const button = $('#music-preview-toggle') || $('#call-music-toggle'); if (!button) return;
+  button.innerHTML = icon(playing ? 'pause' : 'play', 18);
+  button.title = playing ? 'Pausar música' : 'Reproduzir música';
+  button.setAttribute('aria-label', button.title);
+}
+function musicModuleMarkup() {
+  return `<div class="music-box call-music-box" id="music-box">${musicEqMarkup()}<div class="music-left"><div class="music-icon">${icon('music', 18)}</div><div><b>Som de fundo</b><small id="music-label">A gerar ambiente…</small></div></div><div class="music-actions"><label class="music-module-volume">${icon('sound', 17)}<input id="remote-volume" type="range" min="0" max="100" value="70" aria-label="Volume do som de fundo"><b id="vol-number">70%</b></label><button id="music-preview-toggle" class="generate-ambience icon-only" type="button" title="Reproduzir música" aria-label="Reproduzir música">${icon('play', 18)}</button><button id="generate-ambience" class="generate-ambience icon-only" type="button" title="Gerar outro ambiente" aria-label="Gerar outro ambiente">${icon('shuffle', 18)}</button></div><input id="music-input" type="file" accept="audio/*" hidden><button id="clear-music" class="clear-music" aria-label="Remover música" title="Remover áudio">×</button></div>`;
+}
+function activateInCallUI() {
+  const preview = $('.preview-wrap');
+  if (!preview || preview.classList.contains('in-call')) return;
+  document.body.classList.add('call-live-mode');
+  document.body.classList.toggle('patient-call-mode', state.role === 'guest');
+  preview.classList.add('in-call');
+  const endButton = document.createElement('button');
+  endButton.id = 'hangup-call'; endButton.className = 'round-control end-preview-control';
+  endButton.title = 'Terminar chamada'; endButton.setAttribute('aria-label', 'Terminar chamada'); endButton.innerHTML = icon('end', 18);
+  $('.preview-controls')?.append(endButton);
+  preview.insertAdjacentHTML('beforeend', `<video id="remote-video" class="remote-call-video" autoplay playsinline></video>${state.role === 'host' ? `<div id="call-invite-overlay" class="call-invite-overlay"><div class="call-invite-content"><button id="call-invite" type="button">${icon('copy', 18)} Partilhar link</button><small>Assim que a outra pessoa aceitar, a chamada começa.</small></div></div>` : ''}<canvas id="annotation-canvas" aria-label="Área partilhada de desenho"></canvas>${state.role === 'host' ? `<div class="drawing-tools" role="toolbar" aria-label="Ferramentas de desenho"><button id="draw-pen" class="drawing-tool" aria-pressed="false" title="Lápis" aria-label="Lápis">${icon('pencil', 18)}</button><button id="draw-eraser" class="drawing-tool" title="Borracha" aria-label="Borracha">${icon('eraser', 18)}</button><button id="draw-black" class="drawing-color active" data-color="#17131b" title="Tinta preta" aria-label="Tinta preta"></button><button id="draw-white" class="drawing-color white" data-color="#ffffff" title="Tinta branca" aria-label="Tinta branca"></button><button id="draw-clear" class="drawing-tool" title="Apagar tudo" aria-label="Apagar tudo">${icon('trash', 18)}</button></div>` : ''}<div id="self-tile" class="self-tile hidden"><video id="self-video" autoplay muted playsinline></video><div class="self-caption">${icon('check', 13)} Tu</div></div>${state.role === 'guest' ? `<div id="music-volume-wrap" class="music-box call-music-box patient-music-box hidden">${musicEqMarkup()}<div class="music-left"><div class="music-icon" id="remote-music-icon">${icon('music', 18)}</div><div><b>Som de fundo</b><small id="call-music-name">Som de fundo</small></div></div><div class="music-actions patient-music-actions"><label class="music-module-volume">${icon('sound', 17)}<input id="remote-volume" type="range" min="0" max="100" value="70" aria-label="Volume do som de fundo"><b id="vol-number">70%</b></label></div></div>` : ''}`);
+  if (state.role === 'guest') {
+    $('.preview-top').innerHTML = `<span class="patient-video-brand">Face<span class="brand-accent">to</span>ear</span>`;
+    $('#self-tile')?.insertAdjacentHTML('beforeend', `<div class="self-camera-placeholder" aria-hidden="true">${icon('cameraOff', 30)}</div>`);
+  }
+  syncSelfPreviewTile();
+  setupDrawing();
+  $('#call-invite')?.addEventListener('click', copyInvite);
+  $('#call-music-toggle')?.addEventListener('click', toggleCallMusic);
+  $('#remote-volume')?.addEventListener('input', event => {
+    const level = Number(event.target.value) / 100;
+    if (state.remoteMusic) state.remoteMusic.volume = level;
+    if (state.audio) state.audio.volume = level;
+    $('#vol-number').textContent = `${event.target.value}%`;
+  });
+  $('#hangup-call').addEventListener('click', endCall);
+  if (state.role === 'host') {
+    $('.camera-layout')?.insertAdjacentHTML('afterend', musicModuleMarkup());
+    $('#remote-volume').addEventListener('input', event => {
+      const level = Number(event.target.value) / 100;
+      if (state.audio) state.audio.volume = level;
+      $('#vol-number').textContent = `${event.target.value}%`;
+    });
+    $('#generate-ambience').addEventListener('click', () => generateAmbientMusic(true));
+    $('#music-preview-toggle').addEventListener('click', toggleCallMusic);
+    const box = $('#music-box');
+    box.addEventListener('dragover', event => { event.preventDefault(); box.classList.add('drag-over'); });
+    box.addEventListener('dragleave', () => box.classList.remove('drag-over'));
+    box.addEventListener('drop', event => {
+      event.preventDefault(); box.classList.remove('drag-over');
+      const file = event.dataTransfer.files?.[0];
+      if (!file || !(file.type.startsWith('audio/') || /\.(mp3|wav|m4a|aac|ogg|opus|flac|aiff?)$/i.test(file.name))) return;
+      state.musicFile = file; state.musicTitle = file.name; state.musicFlowerIcon = ''; $('#music-label').textContent = file.name; if ($('#call-music-name')) $('#call-music-name').textContent = file.name;
+      $('#music-box .music-icon').innerHTML = icon('music', 20); box.classList.add('has-file'); $('#clear-music').classList.add('visible');
+      setCallMusicSource(file, false); updateCallMusicButton(false); setMusicEq(false);
+    });
+    $('#clear-music').addEventListener('click', () => { state.musicTitle = ''; generateAmbientMusic(false); updateCallMusicButton(false); setMusicEq(false); $('#music-box').classList.remove('has-file'); $('#clear-music').classList.remove('visible'); });
+  }
+  scheduleBrandPosition();
+  finishInitialLoading();
+}
+function endCall() {
+  state.ws?.close(); state.pc?.close(); state.localStream?.getTracks().forEach(track => track.stop());
+  state.audio?.pause(); state.callMusicContext?.close().catch(() => {}); location.href = '/';
+}
+function setCallMusicSource(file, autoPlay = false) {
+  if (!file || !state.audio) return;
+  const oldUrl = state.musicUrl;
+  const url = URL.createObjectURL(file);
+  state.musicUrl = url;
+  state.audio.src = url;
+  state.audio.loop = true;
+  state.audio.load();
+  if (oldUrl) URL.revokeObjectURL(oldUrl);
+  if (autoPlay) Promise.resolve(state.callMusicContext?.resume()).then(() => state.audio.play()).then(() => { updateCallMusicButton(true); setMusicEq(true); sendMusicState(true); }).catch(() => { updateCallMusicButton(false); sendMusicState(false); });
+  else sendMusicState(false);
+}
+function prepareCallMusicStream() {
+  if (!state.audio) return null;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    state.callMusicContext = new AudioCtx();
+    state.callMusicAnalyser = state.callMusicContext.createAnalyser();
+    state.callMusicAnalyser.fftSize = 1024;
+    state.callMusicAnalyser.smoothingTimeConstant = .68;
+    state.callMusicSource = state.callMusicContext.createMediaElementSource(state.audio);
+    state.callMusicDestination = state.callMusicContext.createMediaStreamDestination();
+    state.callMusicSource.connect(state.callMusicAnalyser);
+    state.callMusicAnalyser.connect(state.callMusicContext.destination);
+    state.callMusicAnalyser.connect(state.callMusicDestination);
+    return state.callMusicDestination.stream;
+  } catch (error) {
+    console.warn('O envio da música processada não ficou disponível.', error);
+    return state.audio.captureStream?.() || state.audio.mozCaptureStream?.() || null;
+  }
+}
+async function toggleCallMusic() {
+  const player = state.role === 'host' ? state.audio : state.remoteMusic;
+  if (!player) return;
+  if (player.paused) {
+    try { if (state.role === 'host') await state.callMusicContext?.resume(); await player.play(); delete player.dataset.autoplayBlocked; updateCallMusicButton(true); setMusicEq(true); if (state.role === 'guest') setRemoteMusicIndicator(state.remoteMusicPlaying); if (state.role === 'host') sendMusicState(true); }
+    catch {}
+  } else {
+    delete player.dataset.autoplayBlocked; player.pause(); updateCallMusicButton(false); setMusicEq(false); if (state.role === 'guest') setRemoteMusicIndicator(state.remoteMusicPlaying);
+    if (state.role === 'host') sendMusicState(false);
+  }
+}
+function bindSetup() {
+  $('#enable-media')?.addEventListener('click', () => initMedia().catch(showMediaError));
+  $('#refresh-devices')?.addEventListener('click', () => initMedia().catch(showMediaError));
+  $('#mic-device')?.addEventListener('change', e => { state.micDevice = e.target.value; initMedia(state.micDevice, state.camDevice).catch(showMediaError); });
+  $('#cam-device')?.addEventListener('change', e => { state.camDevice = e.target.value; initMedia(state.micDevice, state.camDevice).catch(showMediaError); });
+  $('#mic-toggle')?.addEventListener('click', () => { state.micEnabled = !state.micEnabled; state.localStream?.getAudioTracks().forEach(t => t.enabled = state.micEnabled); state.meterContext?.resume().catch(() => {}); syncMediaButtons(); });
+  $('#cam-toggle')?.addEventListener('click', () => setCameraEnabled(!state.camEnabled));
+  $('#smooth')?.addEventListener('input', e => state.smoothing = Number(e.target.value));
+  $('#light')?.addEventListener('input', e => state.brightness = Number(e.target.value));
+  $('#temperature')?.addEventListener('input', e => state.temperature = Number(e.target.value));
+  $('#noise-reduction')?.addEventListener('input', e => state.noiseReduction = Number(e.target.value));
+  $('#generate-ambience')?.addEventListener('click', () => { generateAmbientMusic(); toggleMusicPreview(); });
+  $('#music-preview-toggle')?.addEventListener('click', toggleMusicPreview);
+  const musicBox = $('#music-box');
+  const useMusicFile = file => {
+    if (!file) return;
+    const audioFile = file.type.startsWith('audio/') || /\.(mp3|wav|m4a|aac|ogg|opus|flac|aiff?)$/i.test(file.name);
+    if (!audioFile) { $('#music-label').textContent = 'Escolhe um ficheiro de áudio'; return; }
+    stopMusicPreview();
+    state.musicFile = file; state.musicTitle = ''; state.musicFlowerIcon = ''; $('#music-label').textContent = file.name; $('#music-box .music-icon').innerHTML = icon('music', 18); musicBox.classList.add('has-file'); $('#music-picker')?.setAttribute('title', 'Trocar áudio'); $('#clear-music').classList.add('visible');
+  };
+  $('#music-input')?.addEventListener('change', e => useMusicFile(e.target.files?.[0]));
+  if (musicBox) {
+    let dragDepth = 0;
+    musicBox.addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; musicBox.classList.add('drag-over'); });
+    musicBox.addEventListener('dragover', e => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+    musicBox.addEventListener('dragleave', e => { e.preventDefault(); dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) musicBox.classList.remove('drag-over'); });
+    musicBox.addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; musicBox.classList.remove('drag-over'); useMusicFile(e.dataTransfer.files?.[0]); });
+  }
+  $('#clear-music')?.addEventListener('click', () => { stopMusicPreview(); state.musicFile = null; state.musicTitle = ''; $('#music-input').value = ''; $('#music-label').textContent = 'Arrasta um áudio para aqui'; $('#music-box .music-icon').innerHTML = icon('music', 18); $('#music-box').classList.remove('has-file'); $('#music-picker')?.setAttribute('title', 'Adicionar áudio'); $('#clear-music').classList.remove('visible'); });
+  $('#make-link')?.addEventListener('click', copySetupInvite);
+  $('#start-call')?.addEventListener('click', () => startCall());
+}
+async function copySetupInvite() {
+  const button = $('#make-link');
+  const url = inviteUrl();
+  try {
+    await navigator.clipboard.writeText(url);
+    button.innerHTML = `${icon('check', 20)}<span>Convite copiado</span>`;
+    setTimeout(() => { if ($('#make-link')) $('#make-link').innerHTML = `${icon('copy', 20)}<span>Convidar para a Chamada</span>`; }, 1800);
+  } catch {
+    if (navigator.share) await navigator.share({ title: 'Convite para chamada', url }).catch(() => {});
+    else if (button) button.innerHTML = `${icon('copy', 20)}<span>Não foi possível copiar</span>`;
+  }
+}
+
+function socketConnect(room) {
+  return new Promise((resolve, reject) => {
+    const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/signal`); state.ws = ws;
+    ws.onopen = () => { ws.send(JSON.stringify({ type: 'join', room })); resolve(ws); };
+    ws.onerror = reject;
+  });
+}
+async function startCall() {
+  if (state.callStarted) return; state.callStarted = true;
+  const previewMusicWasPlaying = state.role === 'host' && state.previewAudio && !state.previewAudio.paused;
+  state.meterContext?.resume().catch(() => {});
+  if (!state.room) { state.room = crypto.randomUUID(); history.replaceState({}, '', `?room=${state.room}`); }
+  activateInCallUI();
+  if (state.patientPreview) syncMediaButtons();
+  if (state.role === 'host') {
+    if (!state.musicFile) generateAmbientMusic();
+    state.audio = new Audio(); state.audio.loop = true; state.audio.volume = .7; state.audio.preload = 'auto';
+    state.musicCallStream = prepareCallMusicStream();
+    setCallMusicSource(state.musicFile, Boolean(previewMusicWasPlaying));
+  }
+  try {
+    await socketConnect(state.room);
+    const pc = state.pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+    state.videoSender = pc.addTransceiver('video', { direction: 'sendrecv' }).sender;
+    state.voiceSender = pc.addTransceiver('audio', { direction: 'sendrecv' }).sender;
+    if (state.role === 'host') attachAnnotationChannel(pc.createDataChannel('shared-drawing'));
+    pc.ondatachannel = event => {
+      if (event.channel.label !== 'shared-drawing') return;
+      attachAnnotationChannel(event.channel);
+    };
+    await syncLocalTracksToPeer();
+    if (state.role === 'host' && state.musicFile) {
+      const musicTrack = state.musicCallStream?.getAudioTracks()[0];
+      if (musicTrack) {
+        const musicTransceiver = pc.addTransceiver('audio', { direction: 'sendrecv' });
+        state.musicSender = musicTransceiver.sender;
+        musicTrack.enabled = true;
+        await state.musicSender.replaceTrack(musicTrack);
+      }
+    }
+    pc.onicecandidate = e => { if (e.candidate) state.ws.send(JSON.stringify({ type: 'candidate', candidate: e.candidate })); };
+    pc.ontrack = e => {
+      const stream = e.streams[0] || new MediaStream([e.track]);
+      if (e.track.kind === 'video') { state.remoteVideoStream = stream; showRemoteParticipantVideo(); }
+      else if (e.track.kind === 'audio') {
+        const audioTransceivers = [...pc.getTransceivers()].filter(transceiver => transceiver.receiver?.track?.kind === 'audio');
+        const isMusic = audioTransceivers.indexOf(e.transceiver) > 0;
+        const el = document.createElement('audio'); el.autoplay = true; el.srcObject = stream; el.dataset.kind = isMusic ? 'music' : 'voice'; if (isMusic) el.volume = 0.7; document.body.append(el); state.remoteAudioPlayers.push(el);
+        if (isMusic) {
+          state.remoteMusic = el;
+          $('#music-volume-wrap').classList.remove('hidden');
+          el.addEventListener('pause', () => { updateCallMusicButton(false); setMusicEq(state.remoteMusicPlaying); setRemoteMusicIndicator(state.remoteMusicPlaying); });
+          el.addEventListener('play', () => { updateCallMusicButton(true); setMusicEq(state.remoteMusicPlaying); setRemoteMusicIndicator(state.remoteMusicPlaying); });
+          setRemoteMusicIndicator(state.remoteMusicPlaying);
+        } else { state.remoteParticipantPresent = true; syncRemoteParticipantStage(); }
+        el.play().then(() => { delete el.dataset.autoplayBlocked; if (isMusic) { updateCallMusicButton(true); setMusicEq(state.remoteMusicPlaying); setRemoteMusicIndicator(state.remoteMusicPlaying); } }).catch(() => { el.dataset.autoplayBlocked = 'true'; if (isMusic) setRemoteMusicIndicator(state.remoteMusicPlaying); });
+      }
+    };
+    state.ws.onmessage = async e => {
+      const m = JSON.parse(e.data);
+      if (m.type === 'peer-joined' && state.role === 'host') { state.remoteParticipantPresent = true; syncRemoteParticipantStage(); sendMusicState(); const offer = await pc.createOffer(); await pc.setLocalDescription(offer); state.ws.send(JSON.stringify({ type: 'offer', offer })); }
+      if (m.type === 'music-state' && state.role === 'guest') applyMusicState(m);
+      if (m.type === 'annotation') applyAnnotationMessage(m.payload);
+      if (m.type === 'offer') { await pc.setRemoteDescription(m.offer); const answer = await pc.createAnswer(); await pc.setLocalDescription(answer); state.ws.send(JSON.stringify({ type: 'answer', answer })); }
+      if (m.type === 'answer') await pc.setRemoteDescription(m.answer);
+      if (m.type === 'candidate' && m.candidate) try { await pc.addIceCandidate(m.candidate); } catch {}
+      if (m.type === 'full' && $('#call-status')) $('#call-status').textContent = 'Esta consulta já tem duas pessoas';
+      if (m.type === 'peer-left' && $('#call-status')) $('#call-status').textContent = 'A outra pessoa saiu da consulta';
+    };
+    if ($('#call-status')) $('#call-status').textContent = 'À espera da outra pessoa…';
+  } catch (e) { console.error(e); if ($('#call-status')) $('#call-status').textContent = 'Não foi possível ligar. Atualiza a página e tenta novamente.'; }
+}
+
+function callView() {
+  document.body.classList.remove('setup-mode');
+  shell(`<main class="call-wrap"><div class="call-topline"><div><div class="eyebrow"><span class="eyebrow-line"></span>CONSULTA PRIVADA</div><h1>Um espaço para <em>estar.</em></h1></div><div class="call-live"><span></span><b id="call-status">A preparar a tua sala…</b><small>LINK PRIVADO</small></div></div><section class="call-stage"><div class="remote-tile"><video id="remote-video" autoplay playsinline></video><div id="remote-wait" class="remote-wait"><div class="wait-orbit"><span></span></div><b>O teu espaço está pronto</b><small>Partilha o link para convidar a outra pessoa</small><button id="call-copy">${icon('copy', 15)} Copiar link</button></div><div class="tile-bottom"><span><i class="audio-dot"></i> Participante</span><span class="voice-tag">${icon('sound', 14)} voz</span></div></div><canvas id="annotation-canvas" aria-label="Área partilhada de desenho"></canvas>${state.role === 'host' ? `<div class="drawing-tools" role="toolbar" aria-label="Ferramentas de desenho"><button id="draw-pen" class="drawing-tool" aria-pressed="false" title="Lápis" aria-label="Lápis">${icon('pencil', 18)}</button><button id="draw-eraser" class="drawing-tool" title="Borracha" aria-label="Borracha">${icon('eraser', 18)}</button><button id="draw-black" class="drawing-color active" data-color="#17131b" title="Tinta preta" aria-label="Tinta preta"></button><button id="draw-white" class="drawing-color white" data-color="#ffffff" title="Tinta branca" aria-label="Tinta branca"></button><button id="draw-clear" class="drawing-tool" title="Apagar tudo" aria-label="Apagar tudo">×</button></div>` : ''}<div class="self-tile"><video id="self-video" autoplay muted playsinline></video><div class="self-caption">${icon('check', 13)} Tu</div></div><div id="music-volume-wrap" class="music-volume hidden"><span class="vol-icon">${icon('music', 16)}</span><span id="call-music-name">Som de fundo</span><button id="call-music-toggle" class="call-music-toggle" type="button" title="Reproduzir música" aria-label="Reproduzir música">${icon('play', 16)}</button><input id="remote-volume" type="range" min="0" max="100" value="70" aria-label="Volume do som de fundo"><b id="vol-number">70%</b></div></section><div class="call-toolbar"><div class="call-hint"><span class="hint-spark">✳</span> Vai ao teu ritmo. Estás num espaço privado.</div><div class="call-actions"><button id="call-mic" class="call-control">${icon('mic', 19)}<span>Microfone</span></button><button id="call-cam" class="call-control">${icon('camera', 19)}<span>Câmara</span></button><button id="end-call" class="end-control">${icon('end', 18)}<span>Terminar</span></button></div><button id="call-share" class="share-call">${icon('copy', 16)} Copiar convite</button></div></main>`);
+  $('#self-video').srcObject = state.canvas.captureStream(24); $('#self-video').play().catch(() => {});
+  $('#call-copy').addEventListener('click', copyInvite); $('#call-share').addEventListener('click', copyInvite);
+  $('#call-mic').setAttribute('aria-label', 'Microfone'); $('#call-mic').title = 'Microfone';
+  $('#call-cam').setAttribute('aria-label', 'Câmara'); $('#call-cam').title = 'Câmara';
+  $('#end-call').setAttribute('aria-label', 'Terminar chamada'); $('#end-call').title = 'Terminar chamada';
+  setupDrawing();
+  if (state.role === 'host') {
+    $('.call-toolbar').insertAdjacentHTML('beforebegin', musicModuleMarkup());
+    $('#music-label').textContent = state.musicTitle || 'A preparar ambiente…';
+    $('#generate-ambience').addEventListener('click', () => generateAmbientMusic(true));
+    $('#music-preview-toggle').addEventListener('click', toggleCallMusic);
+    const box = $('#music-box');
+    box.addEventListener('dragover', event => { event.preventDefault(); box.classList.add('drag-over'); });
+    box.addEventListener('dragleave', () => box.classList.remove('drag-over'));
+    box.addEventListener('drop', event => {
+      event.preventDefault(); box.classList.remove('drag-over');
+      const file = event.dataTransfer.files?.[0];
+      if (!file || !(file.type.startsWith('audio/') || /\.(mp3|wav|m4a|aac|ogg|opus|flac|aiff?)$/i.test(file.name))) return;
+      state.musicFile = file; state.musicTitle = file.name; state.musicFlowerIcon = ''; $('#music-label').textContent = file.name;
+      $('#call-music-name').textContent = file.name;
+      $('#music-box .music-icon').innerHTML = icon('music', 20); box.classList.add('has-file'); $('#clear-music').classList.add('visible');
+      setCallMusicSource(file, false); updateCallMusicButton(false); setMusicEq(false);
+    });
+    $('#clear-music').addEventListener('click', () => { state.musicTitle = ''; generateAmbientMusic(false); updateCallMusicButton(false); setMusicEq(false); $('#music-box').classList.remove('has-file'); $('#clear-music').classList.remove('visible'); });
+  }
+  if (state.musicFile) {
+    $('#music-volume-wrap').classList.remove('hidden');
+    if (state.musicTitle) $('#call-music-name').textContent = state.musicTitle;
+  }
+  $('#call-music-toggle')?.addEventListener('click', toggleCallMusic);
+  $('#remote-volume')?.addEventListener('input', e => {
+    const n = Number(e.target.value);
+    if (state.remoteMusic) state.remoteMusic.volume = n / 100;
+    if (state.audio) state.audio.volume = n / 100;
+    $('#vol-number').textContent = `${n}%`;
+  });
+  $('#call-mic').addEventListener('click', e => { state.micEnabled = !state.micEnabled; state.localStream?.getAudioTracks().forEach(t => t.enabled = state.micEnabled); state.meterContext?.resume().catch(() => {}); e.currentTarget.classList.toggle('muted', !state.micEnabled); });
+  $('#call-cam').addEventListener('click', () => setCameraEnabled(!state.camEnabled));
+  $('#end-call').addEventListener('click', () => { state.ws?.close(); state.pc?.close(); state.localStream?.getTracks().forEach(t => t.stop()); state.audio?.pause(); location.href = '/'; });
+}
+
+const drawing = { color: '#17131b', enabled: false, erase: false, strokes: [], current: null, ctx: null, width: 0, height: 0 };
+const PEN_WIDTH_RATIO = .0016;
+const ERASER_WIDTH_RATIO = .02;
+function setupDrawing() {
+  const canvas = $('#annotation-canvas');
+  if (!canvas) return;
+  drawing.ctx = canvas.getContext('2d');
+  const resize = () => {
+    const rect = canvas.getBoundingClientRect();
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 3);
+    const old = drawing.strokes;
+    drawing.width = rect.width;
+    drawing.height = rect.height;
+    canvas.width = Math.max(1, Math.round(rect.width * pixelRatio));
+    canvas.height = Math.max(1, Math.round(rect.height * pixelRatio));
+    drawing.ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    drawing.strokes = old; redrawDrawing();
+  };
+  resize(); window.addEventListener('resize', resize);
+  if (state.role !== 'host') return;
+  const tools = { pen: $('#draw-pen'), eraser: $('#draw-eraser') };
+  const syncTools = () => {
+    const penActive = drawing.enabled && !drawing.erase;
+    const eraserActive = drawing.enabled && drawing.erase;
+    tools.pen.classList.toggle('active', penActive);
+    tools.eraser.classList.toggle('active', eraserActive);
+    tools.pen.setAttribute('aria-pressed', String(penActive));
+    tools.eraser.setAttribute('aria-pressed', String(eraserActive));
+    canvas.classList.toggle('drawing-enabled', drawing.enabled);
+  };
+  tools.pen.addEventListener('click', () => {
+    drawing.enabled = !(drawing.enabled && !drawing.erase);
+    drawing.erase = false;
+    drawing.current = null;
+    syncTools();
+  });
+  tools.eraser.addEventListener('click', () => {
+    const wasErasing = drawing.enabled && drawing.erase;
+    drawing.enabled = !wasErasing;
+    drawing.erase = !wasErasing;
+    drawing.current = null;
+    syncTools();
+  });
+  for (const button of [$('#draw-black'), $('#draw-white')]) button.addEventListener('click', () => {
+    drawing.color = button.dataset.color;
+    $('#draw-black').classList.toggle('active', button === $('#draw-black'));
+    $('#draw-white').classList.toggle('active', button === $('#draw-white'));
+  });
+  $('#draw-clear').addEventListener('click', () => {
+    drawing.strokes = []; drawing.current = null; redrawDrawing(); sendAnnotation({ type: 'clear' });
+  });
+  const pointFrom = event => {
+    const rect = canvas.getBoundingClientRect();
+    return { x: (event.clientX - rect.left) / rect.width, y: (event.clientY - rect.top) / rect.height };
+  };
+  canvas.addEventListener('pointerdown', event => {
+    if (!drawing.enabled || event.target !== canvas) return;
+    event.preventDefault(); canvas.setPointerCapture(event.pointerId);
+    const point = pointFrom(event);
+    drawing.current = { color: drawing.color, erase: drawing.erase, widthRatio: drawing.erase ? ERASER_WIDTH_RATIO : PEN_WIDTH_RATIO, points: [point] };
+    drawing.strokes.push(drawing.current); redrawDrawing();
+    sendAnnotation({ type: 'start', color: drawing.color, erase: drawing.erase, widthRatio: drawing.current.widthRatio, point });
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (!drawing.current || !canvas.hasPointerCapture(event.pointerId)) return;
+    const coalesced = event.getCoalescedEvents?.();
+    const samples = coalesced?.length ? coalesced : [event];
+    for (const sample of samples) {
+      const point = pointFrom(sample);
+      drawing.current.points.push(point);
+      sendAnnotation({ type: 'point', point });
+    }
+    redrawDrawing();
+  });
+  const finish = () => { drawing.current = null; };
+  canvas.addEventListener('pointerup', finish); canvas.addEventListener('pointercancel', finish);
+}
+function sendAnnotation(payload) {
+  const channel = state.annotationChannel;
+  if (channel?.readyState === 'open') channel.send(JSON.stringify(payload));
+}
+function attachAnnotationChannel(channel) {
+  state.annotationChannel = channel;
+  channel.onmessage = message => { try { applyAnnotationMessage(JSON.parse(message.data)); } catch {} };
+  channel.onopen = () => {
+    channel.send(JSON.stringify({ type: 'camera-state', enabled: state.camEnabled }));
+    if (state.role !== 'host') return;
+    sendMusicState();
+    for (const stroke of drawing.strokes) {
+      const [first, ...rest] = stroke.points;
+      if (!first) continue;
+      channel.send(JSON.stringify({ type: 'start', color: stroke.color, erase: stroke.erase, widthRatio: stroke.widthRatio, point: first }));
+      for (const point of rest) channel.send(JSON.stringify({ type: 'point', point }));
+    }
+  };
+}
+function applyAnnotationMessage(payload) {
+  if (!payload || !drawing.ctx) return;
+  if (payload.type === 'clear') { drawing.strokes = []; drawing.current = null; }
+  else if (payload.type === 'start') {
+    const erase = Boolean(payload.erase);
+    drawing.current = { color: payload.color, erase, widthRatio: payload.widthRatio || (erase ? ERASER_WIDTH_RATIO : PEN_WIDTH_RATIO), points: [payload.point] };
+    drawing.strokes.push(drawing.current);
+  } else if (payload.type === 'point' && drawing.current) drawing.current.points.push(payload.point);
+  else if (payload.type === 'music-state') applyMusicState(payload);
+  else if (payload.type === 'camera-state') {
+    state.remoteParticipantPresent = true;
+    state.remoteCameraEnabled = payload.enabled !== false;
+    const cameraOff = !state.remoteCameraEnabled;
+    $('.preview-wrap')?.classList.toggle('remote-camera-off', cameraOff);
+    $('.call-stage')?.classList.toggle('remote-camera-off', cameraOff);
+    syncRemoteParticipantStage();
+  }
+  redrawDrawing();
+}
+function smoothDrawingPoints(points) {
+  if (points.length < 3) return points;
+  let smoothed = points;
+  for (let pass = 0; pass < 2; pass++) {
+    const next = smoothed.map(point => ({ x: point.x, y: point.y }));
+    for (let i = 1; i < smoothed.length - 1; i++) {
+      next[i] = {
+        x: (smoothed[i - 1].x + 2 * smoothed[i].x + smoothed[i + 1].x) / 4,
+        y: (smoothed[i - 1].y + 2 * smoothed[i].y + smoothed[i + 1].y) / 4,
+      };
+    }
+    smoothed = next;
+  }
+  return smoothed;
+}
+function redrawDrawing() {
+  const canvas = $('#annotation-canvas'), ctx = drawing.ctx;
+  if (!canvas || !ctx || !drawing.width || !drawing.height) return;
+  ctx.clearRect(0, 0, drawing.width, drawing.height);
+  const drawingScale = Math.min(drawing.width, drawing.height);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const stroke of drawing.strokes) {
+    const rawPoints = stroke.points; if (!rawPoints?.length) continue;
+    const points = smoothDrawingPoints(rawPoints);
+    const requestedWidth = stroke.widthRatio || (stroke.erase ? ERASER_WIDTH_RATIO : PEN_WIDTH_RATIO);
+    const widthRatio = stroke.erase ? requestedWidth : Math.min(requestedWidth, PEN_WIDTH_RATIO);
+    ctx.lineWidth = Math.max(stroke.erase ? 18 : 1.75, drawingScale * widthRatio);
+    ctx.globalCompositeOperation = stroke.erase ? 'destination-out' : 'source-over';
+    ctx.strokeStyle = stroke.color; ctx.fillStyle = stroke.color;
+    if (points.length === 1) {
+      ctx.beginPath(); ctx.arc(points[0].x * drawing.width, points[0].y * drawing.height, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.beginPath(); ctx.moveTo(points[0].x * drawing.width, points[0].y * drawing.height);
+      for (let i = 0; i < points.length - 1; i++) {
+        const previous = points[Math.max(0, i - 1)];
+        const start = points[i];
+        const end = points[i + 1];
+        const next = points[Math.min(points.length - 1, i + 2)];
+        const cp1x = (start.x + (end.x - previous.x) / 6) * drawing.width;
+        const cp1y = (start.y + (end.y - previous.y) / 6) * drawing.height;
+        const cp2x = (end.x - (next.x - start.x) / 6) * drawing.width;
+        const cp2y = (end.y - (next.y - start.y) / 6) * drawing.height;
+        ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, end.x * drawing.width, end.y * drawing.height);
+      }
+      ctx.stroke();
+    }
+  }
+  ctx.globalCompositeOperation = 'source-over';
+}
+async function copyInvite() {
+  const button = $('#call-invite');
+  try {
+    await navigator.clipboard.writeText(inviteUrl());
+    if (!button) return;
+    button.innerHTML = `${icon('check', 18)} Link copiado`;
+    window.setTimeout(() => {
+      if (button.isConnected) button.innerHTML = `${icon('copy', 18)} Partilhar link`;
+    }, 1600);
+  } catch {
+    if (button) button.textContent = 'Não foi possível copiar';
+  }
+}
+
+setupView();

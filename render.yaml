@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: facetoear
+    runtime: node
+    region: frankfurt
+    plan: free
+    branch: main
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    autoDeployTrigger: checksPass
+    domains:
+      - facetohear.com

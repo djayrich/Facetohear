@@ -1,0 +1,53 @@
+import { defineConfig } from 'vite';
+import { WebSocketServer } from 'ws';
+
+const rooms = new Map();
+function configureSignaling(server) {
+  const wss = new WebSocketServer({ noServer: true });
+  server.httpServer.on('upgrade', (request, socket, head) => {
+    if (!request.url?.startsWith('/signal')) return;
+    wss.handleUpgrade(request, socket, head, client => wss.emit('connection', client, request));
+  });
+  wss.on('connection', socket => {
+    let room;
+    socket.on('message', raw => {
+      let message;
+      try { message = JSON.parse(raw.toString()); } catch { return; }
+      if (message.type === 'join') {
+        room = String(message.room || '').slice(0, 100);
+        if (!room) return socket.close();
+        const peers = rooms.get(room) || new Set();
+        if (peers.size >= 2) return socket.send(JSON.stringify({ type: 'full' }));
+        peers.add(socket); rooms.set(room, peers);
+        socket.send(JSON.stringify({ type: 'joined', peerPresent: peers.size === 2 }));
+        if (peers.size === 2) for (const peer of peers) if (peer !== socket && peer.readyState === 1) peer.send(JSON.stringify({ type: 'peer-joined' }));
+        return;
+      }
+      const peers = rooms.get(room);
+      if (!peers) return;
+      for (const peer of peers) if (peer !== socket && peer.readyState === 1) peer.send(raw.toString());
+    });
+    socket.on('close', () => {
+      if (!room) return;
+      const peers = rooms.get(room); peers?.delete(socket);
+      if (peers?.size) for (const peer of peers) if (peer.readyState === 1) peer.send(JSON.stringify({ type: 'peer-left' }));
+      else rooms.delete(room);
+    });
+  });
+}
+function signaling() {
+  return {
+    name: 'facetoear-signaling',
+    configureServer: configureSignaling,
+    configurePreviewServer: configureSignaling,
+  };
+}
+
+export default defineConfig({
+  plugins: [signaling()],
+  server: {
+    // LAN access is useful for patient-side UX review from a second computer.
+    allowedHosts: ['192.168.1.146'],
+    sourcemap: false,
+  },
+});
