@@ -764,8 +764,15 @@ async function copySetupInvite() {
 function socketConnect(room) {
   return new Promise((resolve, reject) => {
     const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/signal`); state.ws = ws;
-    ws.onopen = () => { ws.send(JSON.stringify({ type: 'join', room })); resolve(ws); };
-    ws.onerror = reject;
+    ws.onopen = () => {
+      ws.send(JSON.stringify({ type: 'join', room }));
+      ws.keepAliveTimer = setInterval(() => {
+        if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'keepalive' }));
+      }, 25_000);
+      resolve(ws);
+    };
+    ws.onclose = () => clearInterval(ws.keepAliveTimer);
+    ws.onerror = error => { clearInterval(ws.keepAliveTimer); reject(error); };
   });
 }
 async function startCall() {

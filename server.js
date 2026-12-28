@@ -58,6 +58,7 @@ wss.on('connection', socket => {
   socket.on('message', raw => {
     let message;
     try { message = JSON.parse(raw.toString()); } catch { return; }
+    if (message.type === 'keepalive') return;
 
     if (message.type === 'join') {
       room = String(message.room || '').slice(0, 100);
