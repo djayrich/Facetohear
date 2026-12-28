@@ -281,7 +281,7 @@ body{background:radial-gradient(ellipse at 50% 30%,#1d1825 0,#100e15 72%)}
 .call-live-mode .camera-layout>.preview-wrap{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;width:100%;height:100%;min-height:0;max-height:none;border-radius:0}
 .call-live-mode .topbar{position:fixed;top:0;left:0;right:0;z-index:30;width:100%;height:72px;margin:0;padding:0;border:0;background:transparent;pointer-events:none}
 .call-live-mode .topbar .brand{pointer-events:auto}
-.call-live-mode .setup-card>.call-music-box{position:fixed;z-index:12;left:50%;right:auto;bottom:18px;width:min(640px,calc(100vw - 48px));height:60px;min-height:60px;margin:0;padding:0 18px;border:0;border-radius:22px;background:rgba(25,21,31,.9);backdrop-filter:blur(16px);transform:translateX(-50%)}
+.call-live-mode .setup-card>.call-music-box{position:fixed;z-index:12;left:50%;right:auto;bottom:18px;width:min(480px,calc(100vw - 48px));height:60px;min-height:60px;margin:0;padding:0 18px;border:0;border-radius:22px;background:rgba(25,21,31,.9);backdrop-filter:blur(16px);transform:translateX(-50%)}
 @media(max-width:700px){
   .call-live-mode .topbar{height:58px}
   .call-live-mode .setup-card>.call-music-box{left:12px;right:12px;bottom:68px;width:auto;height:46px;min-height:46px;padding:4px 12px;border-radius:18px;display:flex;gap:8px;transform:none}
@@ -452,4 +452,13 @@ body.setup-mode::before{content:"";position:fixed;z-index:0;pointer-events:none;
 .drawing-width-slider::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#e1c8fb;box-shadow:0 0 7px #caa4e766}
 .drawing-width-slider:focus-visible{outline:2px solid #c6a9ec66;outline-offset:4px}
 @media(max-width:700px){.drawing-width-slider{width:48px;margin:0 2px}}
+
+
+/* More compact host music bar; preserve the patient-specific player. */
+.call-live-mode .setup-card>.call-music-box{gap:12px}
+.call-live-mode .setup-card>.call-music-box .music-left{min-width:0;flex:1;gap:10px}
+.call-live-mode .setup-card>.call-music-box .music-left>div:last-child{min-width:0}
+.call-live-mode .setup-card>.call-music-box .music-left small{max-width:100%}
+.call-live-mode .setup-card>.call-music-box .music-module-volume input{width:100px}
+@media(max-width:700px){.call-live-mode .setup-card>.call-music-box{left:50%;right:auto;width:min(420px,calc(100vw - 24px));transform:translateX(-50%);gap:8px}.call-live-mode .setup-card>.call-music-box .music-module-volume input{width:clamp(48px,16vw,70px)}.call-live-mode .setup-card>.call-music-box .music-left{gap:8px}}
 
