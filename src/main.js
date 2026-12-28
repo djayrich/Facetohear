@@ -78,15 +78,23 @@ function inviteUrl() {
 
 let brandPositionFrame = 0;
 let brandLayoutObserver;
+function brandTargetTop(brand, video) {
+  // For the host, align the wordmark with the actual refresh control across viewport sizes.
+  const refresh = state.role === 'host' && $('#refresh-devices');
+  if (refresh) {
+    const rect = refresh.getBoundingClientRect();
+    if (rect.height > 0) return rect.top + rect.height / 2;
+  }
+  const videoTop = video?.getBoundingClientRect().top || 0;
+  const browserChromeOffset = Math.min(40, window.innerHeight * .06);
+  return Math.max(brand.offsetHeight / 2 + 12, videoTop / 2 - browserChromeOffset);
+}
 function positionBrandBeforeVideo() {
   if (document.body.classList.contains('brand-loading')) return;
   const brand = $('.brand');
   const video = $('.preview-wrap');
   if (!brand || !video) return;
-  const videoTop = video.getBoundingClientRect().top;
-  const browserChromeOffset = Math.min(40, window.innerHeight * .06);
-  const centeredTop = videoTop / 2 - browserChromeOffset;
-  brand.style.top = `${Math.max(brand.offsetHeight / 2 + 12, centeredTop)}px`;
+  brand.style.top = `${brandTargetTop(brand, video)}px`;
 }
 function scheduleBrandPosition() {
   cancelAnimationFrame(brandPositionFrame);
@@ -99,10 +107,7 @@ function finishInitialLoading() {
   requestAnimationFrame(() => {
     const brand = $('.topbar .brand');
     const video = $('.preview-wrap');
-    const videoTop = video?.getBoundingClientRect().top || 0;
-    const browserChromeOffset = Math.min(40, window.innerHeight * .06);
-    const centeredTop = videoTop / 2 - browserChromeOffset;
-    const targetTop = brand ? Math.max(brand.offsetHeight / 2 + 12, centeredTop) : window.innerHeight * .18;
+    const targetTop = brand ? brandTargetTop(brand, video) : window.innerHeight * .18;
     brand?.classList.add('brand-shifting');
     if (brand) brand.style.top = `${targetTop}px`;
     document.body.classList.remove('brand-loading');
@@ -1242,5 +1247,6 @@ async function copyInvite() {
 }
 
 setupView();
+
 
 
