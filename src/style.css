@@ -645,4 +645,16 @@ body:not(.media-permission-required) .permission-copyright{display:none}
   .call-live-mode .preview-state>span.permission-tagline{max-width:92vw;font-size:15px;line-height:1.35}
 }
 :where(div,section,main,header,article,aside,nav,label,button,input,select,textarea,fieldset,form):not(.round-control):not(.drawing-tool):not(.drawing-color):not(.icon-only):not(.call-music-toggle):not(.flip-btn):not(.wait-orbit){border-radius:30px!important}
+body.invite-unavailable{min-height:100vh;min-height:100dvh;background:#211827;color:#f1eaf6}
+body.invite-unavailable .topbar{position:relative;z-index:2;width:min(1200px,calc(100% - 40px));height:76px;margin:0 auto;justify-content:flex-start;padding:0;border:0;background:transparent}
+.invite-unavailable-screen{min-height:calc(100vh - 76px);min-height:calc(100dvh - 76px);display:grid;place-items:center;padding:24px 20px 56px;background:radial-gradient(ellipse at 50% 34%,#30243a 0,#211827 68%)}
+.invite-unavailable-card{width:min(560px,100%);display:flex;flex-direction:column;align-items:center;padding:38px 34px 34px;border:1px solid rgba(215,190,237,.13);background:rgba(25,20,31,.7);box-shadow:0 24px 72px #100b1466;text-align:center}
+.invite-unavailable-mascot{width:112px;height:112px;object-fit:contain;margin:0 0 18px}
+.invite-unavailable-kicker{color:#c7a6e5;font-size:12px;font-weight:600;letter-spacing:.18em}
+.invite-unavailable-card h1{max-width:480px;margin:14px 0 12px;color:#f1eaf6;font-size:clamp(25px,4vw,36px);font-weight:500;line-height:1.15;letter-spacing:-.03em}
+.invite-unavailable-card>p{max-width:450px;margin:0;color:#d4c8dd;font-size:16px;line-height:1.55}
+.invite-unavailable-card>p.invite-unavailable-note{margin-top:13px;color:#b9aabe;font-size:14px}
+.invite-unavailable-home{display:inline-flex;min-height:52px;align-items:center;justify-content:center;margin-top:24px;padding:0 24px;background:#755291;color:#fff;text-decoration:none;font-size:15px;font-weight:600;transition:background .16s ease,transform .16s ease}
+.invite-unavailable-home:hover{background:#8661a3;transform:translateY(-1px)}
+@media(max-width:600px){body.invite-unavailable .topbar{width:calc(100% - 32px);height:64px}.invite-unavailable-screen{min-height:calc(100vh - 64px);min-height:calc(100dvh - 64px);padding:16px 16px 38px}.invite-unavailable-card{padding:30px 22px 26px}.invite-unavailable-mascot{width:94px;height:94px}.invite-unavailable-card>p{font-size:15px}.invite-unavailable-card>p.invite-unavailable-note{font-size:13px}}
 

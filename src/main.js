@@ -871,6 +871,20 @@ function endCall(notifyPeer = true) {
   // Both participants return to the start as hosts, with separate new rooms.
   location.replace('/');
 }
+function showInviteUnavailable(reason) {
+  if (state.roomUnavailable) return;
+  state.roomUnavailable = true;
+  state.ws?.close();
+  state.pc?.close();
+  for (const stream of [state.localStream, state.previewStream, state.processedStream, state.musicCallStream]) {
+    stream?.getTracks().forEach(track => track.stop());
+  }
+  for (const player of [state.audio, state.previewAudio, ...state.remoteAudioPlayers]) player?.pause();
+  state.callMusicContext?.close().catch(() => {});
+  document.body.classList.remove('setup-mode', 'call-live-mode', 'brand-loading', 'media-permission-required', 'media-access-needed', 'permission-brand-corner', 'mobile-session-compact');
+  document.body.classList.add('invite-unavailable');
+  shell(`<main class="invite-unavailable-screen"><section class="invite-unavailable-card"><img class="invite-unavailable-mascot" src="/FaceToEar-Mascot-Transparent.png" alt="Mascote FaceToEar"><span class="invite-unavailable-kicker">CONSULTA INDIVIDUAL</span><h1>${reason === 'full' ? 'Esta chamada já tem duas pessoas' : 'Este convite já não está disponível'}</h1><p>${reason === 'full' ? 'A chamada já começou e atingiu o limite de participantes.' : 'A chamada pode ter terminado ou este link pode já ter sido usado.'}</p><p class="invite-unavailable-note">O FaceToEar foi feito para consultas entre duas pessoas. Chamadas de grupo não são suportadas. Pede à pessoa que criou o convite para iniciar uma nova chamada e partilhar um link novo.</p><a class="invite-unavailable-home" href="/">Voltar ao início</a></section></main>`);
+}
 function setCallMusicSource(file, autoPlay = false) {
   if (!file || !state.audio) return;
   const oldUrl = state.musicUrl;
@@ -1211,6 +1225,7 @@ async function startCall() {
     };
     // Serialize signaling: async SDP operations must never race ICE messages.
     const handleSignal = async message => {
+      if (state.roomUnavailable) return;
       if (message.type === 'joined') state.joined = true;
       if (message.type === 'peer-joined' || (message.type === 'joined' && message.peerPresent)) {
         state.remoteParticipantPresent = true;
@@ -1258,7 +1273,10 @@ async function startCall() {
         if (pc.remoteDescription) await addRemoteCandidate(message.candidate);
         else pendingCandidates.push(message.candidate);
       }
-      if (message.type === 'full' && $('#call-status')) $('#call-status').textContent = 'Esta consulta já tem duas pessoas';
+      if (message.type === 'full' || message.type === 'unavailable') {
+        showInviteUnavailable(message.type);
+        return;
+      }
       if (message.type === 'session-ended' || message.type === 'peer-left') {
         pendingCandidates.length = 0;
         endCall(false);
@@ -1273,7 +1291,7 @@ async function startCall() {
       return signalQueue;
     };
     if (ws.readyState !== WebSocket.OPEN) throw new Error('O servidor de sinalização desligou-se.');
-    sendSignal({ type: 'join', room: state.room });
+    sendSignal({ type: 'join', room: state.room, role: state.role });
     if ($('#call-status')) $('#call-status').textContent = 'À espera da outra pessoa…';
   } catch (e) { console.error(e); if ($('#call-status')) $('#call-status').textContent = 'Não foi possível ligar. Atualiza a página e tenta novamente.'; }
 }
