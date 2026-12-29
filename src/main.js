@@ -31,8 +31,18 @@ const icon = (name, size = 20) => {
     lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/>',
     trash: '<path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/>',
   };
-  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ''}</svg>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ''}</svg>`;
 };
+const deviceLanguage = (navigator.language || 'en').toLowerCase();
+const deviceTextByLanguage = {
+  en: { microphone: 'Microphone', camera: 'Camera', noDevices: 'No devices available', start: 'Start', starting: 'Starting…', selectMicrophone: 'Select microphone', selectCamera: 'Select camera', microphones: 'Available microphones', cameras: 'Available cameras', accessNote: 'FaceToEar needs access to your camera and microphone in order to be of any use.', grantAccess: 'Grant access', blockedAccess: 'Access is blocked. Open this site’s permissions in your browser settings and allow the camera and microphone.' },
+  pt: { microphone: 'Microfone', camera: deviceLanguage.startsWith('pt-br') ? 'Câmera' : 'Câmara', noDevices: 'Nenhum dispositivo disponível', start: 'Iniciar', starting: 'A iniciar…', selectMicrophone: 'Selecionar microfone', selectCamera: 'Selecionar câmara', microphones: 'Microfones disponíveis', cameras: 'Câmaras disponíveis', accessNote: 'A FaceToEar precisa de acesso à câmara e ao microfone para ser útil.', grantAccess: 'Conceder acesso', blockedAccess: 'O acesso está bloqueado. Abre as permissões deste site nas definições do browser e permite a câmara e o microfone.' },
+  es: { microphone: 'Micrófono', camera: 'Cámara', noDevices: 'No hay dispositivos disponibles', start: 'Iniciar', starting: 'Iniciando…', selectMicrophone: 'Seleccionar micrófono', selectCamera: 'Seleccionar cámara', microphones: 'Micrófonos disponibles', cameras: 'Cámaras disponibles', accessNote: 'FaceToEar necesita acceso a la cámara y al micrófono para ser útil.', grantAccess: 'Conceder acceso', blockedAccess: 'El acceso está bloqueado. Abre los permisos de este sitio en la configuración del navegador.' },
+  fr: { microphone: 'Microphone', camera: 'Caméra', noDevices: 'Aucun appareil disponible', start: 'Démarrer', starting: 'Démarrage…', selectMicrophone: 'Choisir le microphone', selectCamera: 'Choisir la caméra', microphones: 'Microphones disponibles', cameras: 'Caméras disponibles', accessNote: 'FaceToEar a besoin d’accéder à la caméra et au microphone.', grantAccess: 'Autoriser', blockedAccess: 'L’accès est bloqué. Ouvrez les paramètres d’autorisation de ce site dans le navigateur.' },
+  de: { microphone: 'Mikrofon', camera: 'Kamera', noDevices: 'Keine Geräte verfügbar', start: 'Starten', starting: 'Startet…', selectMicrophone: 'Mikrofon auswählen', selectCamera: 'Kamera auswählen', microphones: 'Verfügbare Mikrofone', cameras: 'Verfügbare Kameras', accessNote: 'FaceToEar benötigt Zugriff auf Kamera und Mikrofon.', grantAccess: 'Zugriff erlauben', blockedAccess: 'Der Zugriff ist blockiert. Öffne die Website-Berechtigungen in den Browsereinstellungen.' },
+  it: { microphone: 'Microfono', camera: 'Fotocamera', noDevices: 'Nessun dispositivo disponibile', start: 'Avvia', starting: 'Avvio…', selectMicrophone: 'Seleziona microfono', selectCamera: 'Seleziona fotocamera', microphones: 'Microfoni disponibili', cameras: 'Fotocamere disponibili', accessNote: 'FaceToEar ha bisogno dell’accesso a fotocamera e microfono.', grantAccess: 'Concedi l’accesso', blockedAccess: 'L’accesso è bloccato. Apri le autorizzazioni del sito nelle impostazioni del browser.' },
+};
+const deviceText = deviceTextByLanguage[deviceLanguage.split('-')[0]] || deviceTextByLanguage.en;
 
 // Safari versions prior to 15.4 do not expose crypto.randomUUID.
 function secureRoomId() {
@@ -44,12 +54,10 @@ function secureRoomId() {
   const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
   return [hex.slice(0,8), hex.slice(8,12), hex.slice(12,16), hex.slice(16,20), hex.slice(20)].join('-');
 }
-const diagnosticMode = new URLSearchParams(location.search).get('debug') === '1';
 const requestedRoom = new URLSearchParams(location.search).get('room');
 const isGuestInvite = new URLSearchParams(location.search).get('join') === '1';
-const isPatientPreview = import.meta.env.DEV && new URLSearchParams(location.search).get('patient-preview') === '1' && !navigator.mediaDevices?.getUserMedia;
 const ownedRoom = sessionStorage.getItem('facetoear-host-room');
-  const state = { localStream: null, processedStream: null, remoteStream: null, remoteVideoStream: null, remoteCameraEnabled: false, remoteParticipantPresent: false, remoteAudioPlayers: [], remoteMusicPlaying: false, pc: null, ws: null, videoSender: null, voiceSender: null, room: requestedRoom, musicFile: null, musicUrl: null, audio: null, musicVersion: 0, musicTitle: '', musicFlowerIcon: '', micEnabled: true, camEnabled: true, joined: false, callStarted: false, patientPreview: isPatientPreview, role: (isGuestInvite || isPatientPreview) && requestedRoom !== ownedRoom ? 'guest' : 'host' };
+const state = { localStream: null, processedStream: null, remoteStream: null, remoteVideoStream: null, remoteCameraEnabled: false, remoteParticipantPresent: false, remoteAudioPlayers: [], remoteMusicPlaying: false, pc: null, ws: null, videoSender: null, voiceSender: null, room: requestedRoom, musicFile: null, musicUrl: null, audio: null, musicVersion: 0, musicTitle: '', musicFlowerIcon: '', micEnabled: true, camEnabled: true, mediaReady: false, deviceAccessGranted: false, devicePermissionBlocked: false, joined: false, callStarted: false, role: isGuestInvite && requestedRoom !== ownedRoom ? 'guest' : 'host' };
 const configuredShareOrigin = import.meta.env.VITE_PUBLIC_SHARE_ORIGIN?.replace(/\/+$/, '');
 const app = document.querySelector('#app');
 document.addEventListener('pointerdown', resumeBlockedRemoteVoice, true);
@@ -57,7 +65,7 @@ document.addEventListener('keydown', resumeBlockedRemoteVoice, true);
 const musicEqMarkup = () => `<div class="music-eq" aria-hidden="true">${[11, 18, 8, 24, 14, 28, 10, 20, 13, 30, 9, 17, 26, 12, 21, 8, 29, 15, 23, 10, 18, 27, 12, 22, 9, 25, 16, 30, 11, 19, 8, 24].map((height, index) => `<i style="--bar-height:${height}px;--bar-delay:${index * -57}ms"></i>`).join('')}</div>`;
 
 function shell(content) {
-  app.innerHTML = `<header class="topbar"><a class="brand" href="/" aria-label="Facetoear">Face<span class="brand-accent">to</span>ear</a></header>${content}`;
+  app.innerHTML = `<header class="topbar"><a class="brand" href="/" aria-label="Face to ear"><img class="brand-logo" src="/FaceToEar-Fraunces-tight-dark.svg" alt="Face to ear"></a></header>${content}`;
 }
 
 function inviteUrl() {
@@ -66,12 +74,7 @@ function inviteUrl() {
   const url = new URL('/', origin);
   url.searchParams.set('room', state.room);
   url.searchParams.set('join', '1');
-  // An HTTP LAN invite is for local UX review: the remote browser can receive
-  // the host's media without requesting insecure-context camera permissions.
-  if (import.meta.env.DEV && url.protocol === 'http:' && !['localhost', '127.0.0.1', '::1'].includes(url.hostname)) {
-    url.searchParams.set('patient-preview', '1');
-  }
-  if (diagnosticMode) url.searchParams.set('debug', '1');
+  url.searchParams.set('lang', deviceLanguage.split('-')[0]);
   url.searchParams.set('share', secureRoomId());
   return url.href;
 }
@@ -81,7 +84,7 @@ let brandLayoutObserver;
 function brandTargetTop(brand, video) {
   const videoTop = video?.getBoundingClientRect().top || 0;
   const browserChromeOffset = Math.min(40, window.innerHeight * .06);
-  return Math.max(brand.offsetHeight / 2 + 12, videoTop / 2 - browserChromeOffset);
+  return Math.max(brand.offsetHeight / 2 + 12, videoTop / 2 - browserChromeOffset) + (window.innerWidth > 700 ? 15 : 0);
 }
 function positionBrandBeforeVideo() {
   if (document.body.classList.contains('brand-loading')) return;
@@ -93,6 +96,26 @@ function positionBrandBeforeVideo() {
 function scheduleBrandPosition() {
   cancelAnimationFrame(brandPositionFrame);
   brandPositionFrame = requestAnimationFrame(positionBrandBeforeVideo);
+}
+
+function movePermissionBrandToCorner() {
+  const lockup = $('.permission-brand-lockup');
+  const preview = $('.preview-wrap');
+  if (!lockup || !preview || lockup.classList.contains('call-brand-corner')) return;
+  const rect = lockup.getBoundingClientRect();
+  const previewRect = preview.getBoundingClientRect();
+  preview.insertBefore(lockup, $('#preview-state'));
+  lockup.style.position = 'absolute';
+  lockup.style.left = `${rect.left - previewRect.left}px`;
+  lockup.style.top = `${rect.top - previewRect.top}px`;
+  lockup.style.width = `${rect.width}px`;
+  document.body.classList.add('permission-brand-corner');
+  requestAnimationFrame(() => {
+    lockup.classList.add('call-brand-corner');
+    lockup.style.left = '16px';
+    lockup.style.top = '16px';
+    lockup.style.width = '190px';
+  });
 }
 
 function finishInitialLoading() {
@@ -110,60 +133,18 @@ function finishInitialLoading() {
   });
 }
 
-// Optional, local diagnostics. No media content, IP addresses, room IDs or logs are stored or uploaded.
-function installConnectionDiagnostics() {
-  const panel = document.createElement('pre');
-  panel.id = 'connection-diagnostics';
-  panel.setAttribute('aria-label', 'Diagnóstico da ligação');
-  panel.style.cssText = 'position:fixed;z-index:100;left:12px;top:82px;max-width:calc(100vw - 24px);max-height:calc(100vh - 180px);overflow:auto;padding:12px;background:#1b1421ee;border:1px solid #c6a9ec;border-radius:10px;color:#f2edf7;font:11px/1.45 monospace;white-space:pre-wrap;pointer-events:none';
-  document.body.appendChild(panel);
-  const update = async () => {
-    const pc = state.pc;
-    const remoteVideo = document.querySelector('#remote-video');
-    const localTrack = state.localStream?.getVideoTracks()[0];
-    const senderTrack = state.videoSender?.track;
-    const receiverTrack = pc?.getReceivers().find(receiver => receiver.track?.kind === 'video')?.track;
-    const rows = [
-      'Diagnóstico local • ' + state.role,
-      'Ligação: ' + (pc?.connectionState || 'a preparar') + ' / ICE: ' + (pc?.iceConnectionState || '—'),
-      'Câmara local: ' + (localTrack ? localTrack.readyState + ' / enabled=' + localTrack.enabled : 'sem track'),
-      'Video sender: ' + (senderTrack ? senderTrack.readyState + ' / enabled=' + senderTrack.enabled : 'sem track'),
-      'Video receiver: ' + (receiverTrack ? receiverTrack.readyState + ' / muted=' + receiverTrack.muted : 'sem track'),
-      'Câmara remota anunciada: ' + state.remoteCameraEnabled,
-      'Vídeo remoto: ' + (remoteVideo ? remoteVideo.videoWidth + '×' + remoteVideo.videoHeight + ' / opacity=' + getComputedStyle(remoteVideo).opacity + ' / paused=' + remoteVideo.paused : 'sem elemento'),
-    ];
-    if (pc) for (const trx of pc.getTransceivers()) {
-      rows.push('Canal ' + trx.receiver.track.kind + ': ' + (trx.mid === null ? 'não negociado' : trx.mid) + ' / ' + (trx.currentDirection || trx.direction));
-    }
-    try {
-      if (pc) {
-        const stats = await pc.getStats();
-        stats.forEach(report => {
-          if ((report.type !== 'inbound-rtp' && report.type !== 'outbound-rtp') || (report.kind || report.mediaType) !== 'video') return;
-          const codec = stats.get(report.codecId)?.mimeType || '—';
-          const inbound = report.type === 'inbound-rtp';
-          rows.push((inbound ? 'RX ' : 'TX ') + codec + ' | bytes=' + (inbound ? report.bytesReceived : report.bytesSent) + ' | frames=' + (inbound ? report.framesDecoded : report.framesEncoded));
-        });
-      }
-    } catch (error) { rows.push('Estatísticas de vídeo indisponíveis.'); }
-    panel.textContent = rows.join('\n');
-  };
-  update();
-  window.setInterval(update, 1000);
-}
 function setupView() {
-  document.body.classList.add('setup-mode', 'brand-loading');
+  document.body.classList.add('setup-mode', 'brand-loading', 'media-permission-required');
   const joining = state.role === 'guest';
   shell(`<main class="setup-wrap ${joining ? 'join-wrap' : ''}">
     <section class="setup-card"><div class="card-head"></div>
-      <div class="camera-layout"><div class="preview-wrap"><video id="preview" autoplay playsinline muted></video><div class="preview-gradient"></div><div id="preview-state" class="preview-state"><div class="cam-icon">${icon('camera', 24)}</div><span>Ativa a tua câmara para começar</span><button class="text-action media-enable-button" id="enable-media">Ligar câmara e microfone ${icon('arrow', 13)}</button></div><div class="preview-top"></div><div class="preview-bottom"><span class="preview-name">A tua pré-visualização</span><div class="preview-controls"><button id="mic-toggle" class="round-control" title="Microfone">${icon('mic', 17)}</button><button id="cam-toggle" class="round-control" title="Câmara">${icon('camera', 17)}</button></div></div></div></div>
+      <div class="camera-layout"><div class="preview-wrap"><video id="preview" autoplay playsinline muted></video><div class="preview-gradient"></div><div id="preview-state" class="preview-state"><div class="permission-brand-lockup"><img class="permission-mascot" src="/FaceToEar-Mascot-Transparent.png" alt="" aria-hidden="true"><img class="permission-wordmark" src="/FaceToEar-Fraunces-tight-dark.svg" alt="Face to ear"></div><span class="permission-tagline">Effortless one-on-one online videocalls<br>Perfect for Online Consultations.</span><div class="media-device-selectors"><div class="media-device-picker" data-device-kind="audio"><button id="media-microphone" class="media-device-trigger" type="button" disabled aria-label="${deviceText.selectMicrophone}" aria-haspopup="listbox" aria-expanded="false" data-value=""><span class="media-device-leading">${icon('mic', 23)}<span class="media-device-label">${deviceText.microphone}</span></span><span class="media-device-chevron" aria-hidden="true"></span></button><div class="media-device-menu" role="listbox" aria-label="${deviceText.microphones}" hidden></div></div><div class="media-device-picker" data-device-kind="video"><button id="media-camera" class="media-device-trigger" type="button" disabled aria-label="${deviceText.selectCamera}" aria-haspopup="listbox" aria-expanded="false" data-value=""><span class="media-device-leading">${icon('camera', 23)}<span class="media-device-label">${deviceText.camera}</span></span><span class="media-device-chevron" aria-hidden="true"></span></button><div class="media-device-menu" role="listbox" aria-label="${deviceText.cameras}" hidden></div></div></div><button class="text-action media-enable-button" id="enable-media" type="button" disabled>${deviceText.start}</button><p class="permission-access-note" id="permission-access-note"><span>${deviceText.accessNote}</span> <a href="#" id="grant-media-access">${deviceText.grantAccess}</a></p><span class="media-prompt-error" id="media-prompt-error" aria-live="polite"></span></div><div class="preview-top"></div><div class="preview-bottom"><span class="preview-name">A tua pré-visualização</span><div class="preview-controls"><button id="mic-toggle" class="round-control" title="Microfone">${icon('mic', 17)}</button><button id="cam-toggle" class="round-control" title="Câmara">${icon('camera', 17)}</button></div></div></div></div>
     </section>
   </main>`);
-  if (state.patientPreview) $('#preview-state').innerHTML = `<div class="cam-icon">${icon('camera', 24)}</div><span>A ligar à chamada…</span>`;
   app.insertAdjacentHTML('beforeend', '<div class="brand-loader" id="brand-loader" aria-hidden="true"><div class="brand-loader-shade"></div></div>');
+  app.insertAdjacentHTML('beforeend', '<small class="permission-copyright">© facetoear. All Rights Reserved.</small>');
   // The welcome animation must never hide permission controls indefinitely.
   window.setTimeout(finishInitialLoading, 1500);
-  if (diagnosticMode) installConnectionDiagnostics();
   scheduleBrandPosition();
   window.addEventListener('resize', scheduleBrandPosition, { passive: true });
   window.addEventListener('scroll', scheduleBrandPosition, { passive: true });
@@ -174,45 +155,57 @@ function setupView() {
   }
   document.fonts?.ready.then(scheduleBrandPosition);
   bindSetup();
-  if (state.role === 'guest' && state.patientPreview) { state.camEnabled = false; state.micEnabled = false; startCall(); }
-  else if (state.role === 'guest') {
-    state.camEnabled = true; state.micEnabled = true;
-    // Let the patient's actual camera and microphone become available before SDP negotiation.
-    // Permission denial must not prevent receiving the host's call.
-    initMedia().catch(showMediaError).finally(startCall);
-  }
-  else { createInviteLink(); initMedia().catch(showMediaError); startCall(); }
+  state.camEnabled = true; state.micEnabled = true;
+  checkMediaDevicePermissions();
+  populateMediaDeviceSelectors();
+  if (state.role !== 'guest') createInviteLink();
+  // Start signaling independently so the other participant can join while media is selected.
+  startCall();
 }
 
 const $ = s => document.querySelector(s);
-async function initMedia() {
+async function initMedia(deviceSelection = {}) {
   if (!navigator.mediaDevices?.getUserMedia) throw new Error('A câmara e o microfone não estão disponíveis neste contexto.');
   state.localStream?.getTracks().forEach(t => t.stop());
   const wantMic = state.micEnabled;
   const wantCamera = state.camEnabled;
-  const audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
-  const video = { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } };
+  const audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: true, ...(deviceSelection.audioDeviceId ? { deviceId: { exact: deviceSelection.audioDeviceId } } : {}) };
+  const video = deviceSelection.videoDeviceId === 'none' ? false : { ...(deviceSelection.videoDeviceId ? { deviceId: { exact: deviceSelection.videoDeviceId } } : { facingMode: 'user' }), width: { ideal: 1280 }, height: { ideal: 720 } };
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio, video });
   } catch (combinedError) {
     const tracks = [];
     try { tracks.push(...(await navigator.mediaDevices.getUserMedia({ audio, video: false })).getAudioTracks()); } catch {}
-    try { tracks.push(...(await navigator.mediaDevices.getUserMedia({ audio: false, video })).getVideoTracks()); } catch {}
+    if (video) try { tracks.push(...(await navigator.mediaDevices.getUserMedia({ audio: false, video })).getVideoTracks()); } catch {}
     if (!tracks.length) throw combinedError;
     stream = new MediaStream(tracks);
   }
   const audioTrack = stream.getAudioTracks()[0];
   const videoTrack = stream.getVideoTracks()[0];
+  if ($('#media-prompt-error')) $('#media-prompt-error').textContent = '';
+  state.mediaReady = Boolean(audioTrack && videoTrack);
+  if (state.mediaReady) movePermissionBrandToCorner();
+  document.body.classList.toggle('media-permission-required', !state.mediaReady);
   state.micEnabled = Boolean(audioTrack) && wantMic;
   state.camEnabled = Boolean(videoTrack) && wantCamera;
   audioTrack && (audioTrack.enabled = state.micEnabled);
   videoTrack && (videoTrack.enabled = state.camEnabled);
   state.localStream = stream;
   state.denoisePrevious = null;
-  const preview = $('#preview'); if (preview) { preview.srcObject = state.previewStream || stream; preview.play().catch(() => {}); $('#preview-state')?.classList.add('gone'); }
+  const preview = $('#preview');
+  if (preview) {
+    preview.srcObject = state.previewStream || stream;
+    preview.play().catch(() => {});
+    const previewState = $('#preview-state');
+    previewState?.classList.toggle('gone', state.mediaReady);
+    if (!state.mediaReady && previewState) {
+      const status = previewState.querySelector('.media-prompt-copy');
+      if (status) status.textContent = 'Escolhe Microfone e câmara.';
+    }
+  }
+  syncCallInviteVisibility();
   $('#start-call') && ($('#start-call').disabled = state.role !== 'guest' && !state.room);
-  $('#enable-media')?.addEventListener('click', () => initMedia().catch(showMediaError));
   syncMediaButtons();
   if (audioTrack) setupMicMeter(stream);
   // The patient has no camera adjustment controls in the call; send the native camera
@@ -279,19 +272,28 @@ function setupMicMeter(stream) {
     state.meterFrame = requestAnimationFrame(tick);
   } catch (error) { console.warn('O indicador de nível do microfone não ficou disponível.', error); }
 }
-function showMediaError() {
+function showMediaError(error) {
+  state.mediaReady = false;
+  document.body.classList.add('media-permission-required');
   const e = $('#preview-state');
   if (e) {
     e.classList.remove('gone');
-    const message = !window.isSecureContext
-      ? 'Para ativar a câmara e o microfone, abre esta página por HTTPS.'
-      : 'Permite o acesso à câmara e ao microfone nas definições do browser.';
-    const status = e.querySelector('span');
-    if (status) status.textContent = message;
+    const status = e.querySelector('.media-prompt-copy');
+    if (status) status.textContent = 'Escolhe Microfone e câmara.';
+    const errorText = $('#media-prompt-error');
+    if (errorText) errorText.textContent = !window.isSecureContext
+      ? 'O acesso aos dispositivos requer HTTPS.'
+      : error?.name === 'NotFoundError' || error?.name === 'OverconstrainedError'
+      ? 'Esse dispositivo não está disponível. Escolhe outro e tenta novamente.'
+      : 'Não foi possível iniciar. Confirma a permissão do microfone e tenta novamente.';
   }
-  const retry = $('#enable-media');
-  if (retry) retry.innerHTML = `tentar novamente ${icon('arrow', 13)}`;
+  syncCallInviteVisibility();
   finishInitialLoading();
+}
+function syncCallInviteVisibility() {
+  const overlay = $('#call-invite-overlay');
+  if (!overlay) return;
+  overlay.classList.toggle('hidden', !$('#preview-state')?.classList.contains('gone'));
 }
 // Lightweight automatic enhancement on the host's device. No frames leave the browser except
 // through the established call. Skin-tone weighting is gentle and does not identify faces.
@@ -339,6 +341,21 @@ function setupProcessor() {
   state.previewStream = canvas.captureStream(24);
   const video = document.createElement('video'); video.muted = true; video.playsInline = true; state.sourceVideo = video;
   let exposure = 1.04, darkness = 0, frameNumber = 0, lastFrame = 0;
+  const fitCanvasesToVideo = () => {
+    const sourceWidth = video.videoWidth || state.localStream?.getVideoTracks()[0]?.getSettings?.().width || 0;
+    const sourceHeight = video.videoHeight || state.localStream?.getVideoTracks()[0]?.getSettings?.().height || 0;
+    if (!sourceWidth || !sourceHeight) return false;
+    const scale = Math.min(1, 960 / Math.max(sourceWidth, sourceHeight));
+    const even = value => Math.max(2, Math.round(value / 2) * 2);
+    const width = even(sourceWidth * scale), height = even(sourceHeight * scale);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width; canvas.height = height;
+      soft.width = even(width / 2); soft.height = even(height / 2);
+      meter.height = Math.max(24, Math.min(160, Math.round(meter.width * height / width)));
+      state.denoisePrevious = null;
+    }
+    return true;
+  };
   const draw = (now = 0) => {
     try {
       if (state.localStream && video.srcObject !== state.localStream) {
@@ -347,6 +364,7 @@ function setupProcessor() {
       }
       if (video.readyState >= 2 && (!lastFrame || now - lastFrame >= 1000 / 26)) {
         lastFrame = now;
+        if (!fitCanvasesToVideo()) { state.raf = requestAnimationFrame(draw); return; }
         if (frameNumber++ % 6 === 0) {
           mctx.drawImage(video, 0, 0, meter.width, meter.height);
           const target = imageEnhancementSettings(mctx.getImageData(0, 0, meter.width, meter.height).data);
@@ -394,9 +412,14 @@ function syncSelfPreviewTile() {
   }
   const track = state.localStream?.getVideoTracks().find(item => item.readyState !== 'ended');
   const hasVideoTrack = Boolean(track && state.camEnabled);
-  const shouldShow = state.role === 'guest' || Boolean(hasVideoTrack && state.remoteParticipantPresent);
+  const shouldShow = state.mediaReady && state.remoteParticipantPresent && (state.role === 'guest' || hasVideoTrack);
+  const wasHidden = tile.classList.contains('hidden');
   tile.classList.toggle('hidden', !shouldShow);
   if (!shouldShow) return;
+  if (wasHidden) {
+    tile.classList.add('self-tile-animating');
+    requestAnimationFrame(() => requestAnimationFrame(() => tile.classList.remove('self-tile-animating')));
+  }
   const stream = hasVideoTrack ? (state.previewStream?.getVideoTracks().length ? state.previewStream : state.localStream) : null;
   if (video.srcObject !== stream) video.srcObject = stream;
   const hasCameraImage = Boolean(stream && video.readyState >= 2 && video.videoWidth > 0);
@@ -445,7 +468,7 @@ function showRemoteParticipantVideo() {
   syncRemotePortraitLayout();
   video.play().catch(() => {});
   $('#preview')?.classList.add('local-preview-hidden');
-  $('#preview-state')?.classList.add('gone');
+  if (state.mediaReady) $('#preview-state')?.classList.add('gone');
   syncSelfPreviewTile();
   $('#call-invite-overlay')?.remove();
 }
@@ -453,10 +476,23 @@ function showRemoteParticipantStage() {
   if (!state.remoteParticipantPresent || (state.remoteCameraEnabled && state.remoteVideoStream)) return;
   $('.preview-wrap')?.classList.add('remote-camera-off');
   $('.call-stage')?.classList.add('remote-camera-off');
+  ensureRemoteCameraOffOverlay();
   $('#preview')?.classList.add('local-preview-hidden');
-  $('#preview-state')?.classList.add('gone');
+  if (state.mediaReady) $('#preview-state')?.classList.add('gone');
   syncSelfPreviewTile();
   $('#call-invite-overlay')?.remove();
+}
+function ensureRemoteCameraOffOverlay() {
+  const container = $('#remote-video')?.parentElement;
+  if (!container || container.querySelector(':scope > .remote-camera-off-overlay')) return;
+  const overlay = document.createElement('div');
+  overlay.className = 'remote-camera-off-overlay';
+  overlay.setAttribute('aria-hidden', 'true');
+  const mascot = document.createElement('img');
+  mascot.src = '/FaceToEar-Secret-Agent.png';
+  mascot.alt = '';
+  overlay.append(mascot);
+  container.append(overlay);
 }
 function syncRemoteParticipantStage() {
   if (state.remoteCameraEnabled && state.remoteVideoStream) showRemoteParticipantVideo();
@@ -741,7 +777,7 @@ function activateInCallUI() {
   document.body.classList.remove('mobile-session-compact');
   document.body.classList.toggle('patient-call-mode', state.role === 'guest');
   preview.classList.add('in-call');
-  if (window.matchMedia('(max-width: 700px) and (pointer: coarse)').matches) {
+  if (window.matchMedia('(max-width: 1200px) and (pointer: coarse)').matches) {
     let touchStart = null;
     preview.addEventListener('touchstart', event => {
       const touch = event.touches[0];
@@ -757,6 +793,7 @@ function activateInCallUI() {
       const compactMode = deltaY > 0;
       preview.classList.toggle('mobile-session-compact', compactMode);
       document.body.classList.toggle('mobile-session-compact', compactMode);
+      $('#mobile-swipe-hint')?.classList.add('dismissed');
     }, { passive: true });
     preview.addEventListener('touchcancel', () => { touchStart = null; }, { passive: true });
   }
@@ -765,8 +802,19 @@ function activateInCallUI() {
   endButton.title = 'Terminar chamada'; endButton.setAttribute('aria-label', 'Terminar chamada'); endButton.innerHTML = icon('end', 18);
   $('.preview-controls')?.append(endButton);
   preview.insertAdjacentHTML('beforeend', `<video id="remote-video" class="remote-call-video" autoplay playsinline></video>${state.role === 'host' ? `<div id="call-invite-overlay" class="call-invite-overlay"><div class="call-invite-content"><button id="call-invite" type="button">${icon('copy', 18)} Partilhar link</button><small>Assim que a outra pessoa aceitar, a chamada começa.</small></div></div>` : ''}<canvas id="annotation-canvas" aria-label="Área partilhada de desenho"></canvas>${state.role === 'host' ? `<div class="drawing-tools" role="toolbar" aria-label="Ferramentas de desenho"><button id="draw-pen" class="drawing-tool" aria-pressed="false" title="Lápis" aria-label="Lápis">${icon('pencil', 18)}</button><input id="draw-width" class="drawing-width-slider" type="range" min="1" max="10" value="2" step="1" title="Espessura do traço" aria-label="Espessura do traço"><button id="draw-eraser" class="drawing-tool" title="Borracha" aria-label="Borracha">${icon('eraser', 18)}</button><div class="drawing-color-group"><button id="draw-color" type="button" class="drawing-color active drawing-color-picker" style="--drawing-swatch:#ffffff" title="Escolher cor" aria-label="Cor do lápis" aria-expanded="false" aria-haspopup="dialog" aria-controls="draw-color-popup"></button><div id="draw-color-popup" class="drawing-color-popup" role="dialog" aria-label="Escolher cor do lápis" hidden><div class="drawing-picker-heading"><span>Cor do lápis</span><button type="button" id="draw-color-close" aria-label="Fechar seletor">×</button></div><div id="draw-color-field" class="drawing-color-field" tabindex="0" aria-label="Saturação e brilho, usa as setas para ajustar"><span id="draw-color-cursor" aria-hidden="true"></span></div><input id="draw-color-hue" class="drawing-color-hue" type="range" min="0" max="359" value="0" aria-label="Matiz"><div class="drawing-color-footer"><span id="draw-color-preview" class="drawing-color-preview" aria-hidden="true"></span><input id="draw-color-hex" type="text" value="#FFFFFF" maxlength="7" spellcheck="false" aria-label="Código hexadecimal da cor"><button type="button" id="draw-color-done">OK</button></div></div></div><button id="draw-clear" class="drawing-tool" title="Apagar tudo" aria-label="Apagar tudo">${icon('trash', 18)}</button></div>` : ''}<div id="self-tile" class="self-tile hidden"><video id="self-video" autoplay muted playsinline></video><div class="self-caption">${icon('check', 13)} Tu</div></div>${state.role === 'guest' ? `<div id="music-volume-wrap" class="music-box call-music-box patient-music-box hidden">${musicEqMarkup()}<div class="music-left"><div class="music-icon" id="remote-music-icon">${icon('music', 18)}</div><div><b>Som de fundo</b><small id="call-music-name">Som de fundo</small></div></div><div class="music-actions patient-music-actions"><label class="music-module-volume">${icon('sound', 17)}<input id="remote-volume" type="range" min="0" max="100" value="70" aria-label="Volume do som de fundo"><b id="vol-number">70%</b></label></div></div>` : ''}`);
+  if (window.matchMedia('(max-width: 1200px) and (pointer: coarse)').matches && !sessionStorage.getItem('facetoear-mobile-swipe-hint-seen')) {
+    const hint = document.createElement('div');
+    hint.id = 'mobile-swipe-hint';
+    hint.className = 'mobile-swipe-hint';
+    hint.setAttribute('role', 'status');
+    hint.innerHTML = `<span>Slide down to gain space. Up to recoup tools and call controls.</span><span class="mobile-swipe-hint-chevron">${icon('chevron', 13)}</span>`;
+    preview.append(hint);
+    sessionStorage.setItem('facetoear-mobile-swipe-hint-seen', '1');
+    window.setTimeout(() => hint.classList.add('dismissed'), 6500);
+  }
+  syncCallInviteVisibility();
   if (state.role === 'guest') {
-    $('.preview-top').innerHTML = `<span class="patient-video-brand">Face<span class="brand-accent">to</span>ear</span>`;
+    $('.preview-top').innerHTML = `<span class="patient-video-brand"><img class="brand-logo" src="/FaceToEar-Fraunces-tight-dark.svg" alt="Face to ear"></span>`;
     $('#self-tile')?.insertAdjacentHTML('beforeend', `<div class="self-camera-placeholder" aria-hidden="true">${icon('cameraOff', 30)}</div>`);
   }
   syncSelfPreviewTile();
@@ -866,7 +914,46 @@ async function toggleCallMusic() {
   }
 }
 function bindSetup() {
-  $('#enable-media')?.addEventListener('click', () => initMedia().catch(showMediaError));
+  $('#enable-media')?.addEventListener('click', async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    button.dataset.busy = 'true';
+    button.textContent = deviceText.starting;
+    try {
+      await initMedia({ audioDeviceId: $('#media-microphone')?.dataset.value || '', videoDeviceId: $('#media-camera')?.dataset.value || '' });
+    } catch (error) { showMediaError(error); }
+    finally { delete button.dataset.busy; button.textContent = deviceText.start; updateMediaDeviceControls(); }
+  });
+  $('#grant-media-access')?.addEventListener('click', requestMediaDevicePermissions);
+  $('.media-device-selectors')?.addEventListener('click', async event => {
+    const option = event.target.closest('.media-device-option');
+    if (option) {
+      const picker = option.closest('.media-device-picker');
+      const trigger = picker?.querySelector('.media-device-trigger');
+      if (!picker || !trigger) return;
+      trigger.dataset.value = option.dataset.value || '';
+      trigger.querySelector('.media-device-label').textContent = option.textContent;
+      picker.querySelectorAll('.media-device-option').forEach(item => item.setAttribute('aria-selected', String(item === option)));
+      closeMediaDeviceMenus();
+      return;
+    }
+    const trigger = event.target.closest('.media-device-trigger');
+    if (!trigger) return;
+    const picker = trigger.closest('.media-device-picker');
+    const shouldOpen = picker.querySelector('.media-device-menu').hidden;
+    closeMediaDeviceMenus();
+    if (shouldOpen) await populateMediaDeviceSelectors();
+    picker.querySelector('.media-device-menu').hidden = !shouldOpen;
+    picker.classList.toggle('open', shouldOpen);
+    trigger.setAttribute('aria-expanded', String(shouldOpen));
+  });
+  document.addEventListener('click', event => {
+    if (!event.target.closest('.media-device-selectors')) closeMediaDeviceMenus();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeMediaDeviceMenus();
+  });
+  navigator.mediaDevices?.addEventListener?.('devicechange', populateMediaDeviceSelectors);
   $('#mic-toggle')?.addEventListener('click', () => { state.micEnabled = !state.micEnabled; state.localStream?.getAudioTracks().forEach(t => t.enabled = state.micEnabled); state.meterContext?.resume().catch(() => {}); syncMediaButtons(); });
   $('#cam-toggle')?.addEventListener('click', () => setCameraEnabled(!state.camEnabled));
   $('#generate-ambience')?.addEventListener('click', () => { generateAmbientMusic(); toggleMusicPreview(); });
@@ -890,6 +977,115 @@ function bindSetup() {
   $('#clear-music')?.addEventListener('click', () => { stopMusicPreview(); state.musicFile = null; state.musicTitle = ''; $('#music-input').value = ''; $('#music-label').textContent = 'Arrasta um áudio para aqui'; $('#music-box .music-icon').innerHTML = icon('music', 18); $('#music-box').classList.remove('has-file'); $('#music-picker')?.setAttribute('title', 'Adicionar áudio'); $('#clear-music').classList.remove('visible'); });
   $('#make-link')?.addEventListener('click', copySetupInvite);
   $('#start-call')?.addEventListener('click', () => startCall());
+}
+async function populateMediaDeviceSelectors() {
+  const pickers = [...document.querySelectorAll('.media-device-picker')];
+  const startButton = $('#enable-media');
+  if (!pickers.length) return;
+  if (!navigator.mediaDevices?.enumerateDevices) {
+    if (startButton) startButton.dataset.hasMicrophone = 'false';
+    updateMediaDeviceControls();
+    return;
+  }
+  try {
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const mics = devices.filter(device => device.kind === 'audioinput');
+    const cameras = devices.filter(device => device.kind === 'videoinput');
+    if (startButton) startButton.dataset.hasMicrophone = String(mics.length > 0);
+    const entries = [
+      { kind: 'audio', fallback: deviceText.microphone, items: mics.map((device, index) => ({ label: device.label || `${deviceText.microphone} ${index + 1}`, value: device.deviceId })) },
+      { kind: 'video', fallback: deviceText.camera, items: cameras.map((device, index) => ({ label: device.label || `${deviceText.camera} ${index + 1}`, value: device.deviceId })) },
+    ];
+    entries.forEach(({ kind, fallback, items }) => {
+      const picker = pickers.find(item => item.dataset.deviceKind === kind);
+      if (!picker) return;
+      const trigger = picker.querySelector('.media-device-trigger'), menu = picker.querySelector('.media-device-menu');
+      trigger.setAttribute('aria-label', kind === 'audio' ? deviceText.selectMicrophone : deviceText.selectCamera);
+      menu.setAttribute('aria-label', kind === 'audio' ? deviceText.microphones : deviceText.cameras);
+      const selectedValue = trigger.dataset.value || '';
+      menu.replaceChildren();
+      items.forEach(item => {
+        const option = document.createElement('button');
+        option.type = 'button'; option.className = 'media-device-option'; option.setAttribute('role', 'option');
+        option.dataset.value = item.value; option.textContent = item.label;
+        option.setAttribute('aria-selected', String(item.value === selectedValue));
+        menu.append(option);
+      });
+      if (!items.length) {
+        const empty = document.createElement('div');
+        empty.className = 'media-device-empty'; empty.textContent = deviceText.noDevices;
+        menu.append(empty);
+      }
+      const selected = items.find(item => item.value === selectedValue);
+      if (selected) trigger.querySelector('.media-device-label').textContent = selected.label;
+      else { trigger.dataset.value = ''; trigger.querySelector('.media-device-label').textContent = fallback; }
+    });
+    updateMediaDeviceControls();
+  } catch (error) {
+    if (startButton) startButton.dataset.hasMicrophone = 'false';
+    updateMediaDeviceControls();
+    console.warn('Não foi possível listar os dispositivos multimédia.', error);
+  }
+}
+async function checkMediaDevicePermissions() {
+  if (!navigator.permissions?.query) { updateMediaDeviceControls(); return; }
+  const statuses = await Promise.all(['microphone', 'camera'].map(async name => {
+    try { return await navigator.permissions.query({ name }); }
+    catch { return null; }
+  }));
+  state.deviceAccessGranted = statuses.length === 2 && statuses.every(status => status?.state === 'granted');
+  state.devicePermissionBlocked = statuses.some(status => status?.state === 'denied');
+  updateMediaDeviceControls();
+  if (state.deviceAccessGranted) populateMediaDeviceSelectors();
+}
+function updateMediaDeviceControls() {
+  const accessGranted = state.deviceAccessGranted;
+  const accessNote = $('#permission-access-note');
+  if (accessNote) accessNote.hidden = accessGranted;
+  const messageVisible = Boolean(accessNote && !accessNote.hidden);
+  document.body.classList.toggle('media-access-needed', messageVisible);
+  const controlsEnabled = accessGranted && !messageVisible;
+  document.querySelectorAll('.media-device-trigger').forEach(trigger => { trigger.disabled = !controlsEnabled; });
+  const startButton = $('#enable-media');
+  if (startButton) startButton.disabled = !controlsEnabled || startButton.dataset.hasMicrophone !== 'true' || startButton.dataset.busy === 'true';
+}
+async function requestMediaDevicePermissions(event) {
+  event?.preventDefault();
+  const link = $('#grant-media-access');
+  const error = $('#media-prompt-error');
+  if (!navigator.mediaDevices?.getUserMedia || !window.isSecureContext) {
+    if (error) error.textContent = !window.isSecureContext ? 'Media access requires HTTPS or localhost.' : 'Media devices are unavailable in this browser.';
+    return;
+  }
+  if (link) link.setAttribute('aria-busy', 'true');
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+    const hasAudio = stream.getAudioTracks().length > 0;
+    const hasVideo = stream.getVideoTracks().length > 0;
+    stream.getTracks().forEach(track => track.stop());
+    if (!hasAudio || !hasVideo) throw new Error('Both a microphone and a camera are required.');
+    state.deviceAccessGranted = true;
+    state.devicePermissionBlocked = false;
+    if (error) error.textContent = '';
+    updateMediaDeviceControls();
+    await populateMediaDeviceSelectors();
+  } catch (requestError) {
+    state.deviceAccessGranted = false;
+    state.devicePermissionBlocked = requestError?.name === 'NotAllowedError' || requestError?.name === 'PermissionDeniedError';
+    updateMediaDeviceControls();
+    if (error) error.textContent = state.devicePermissionBlocked ? deviceText.blockedAccess : 'A camera and microphone are required to continue.';
+  } finally {
+    if (link) link.removeAttribute('aria-busy');
+  }
+}
+function closeMediaDeviceMenus() {
+  document.querySelectorAll('.media-device-picker').forEach(picker => {
+    const menu = picker.querySelector('.media-device-menu');
+    const trigger = picker.querySelector('.media-device-trigger');
+    if (menu) menu.hidden = true;
+    picker.classList.remove('open');
+    trigger?.setAttribute('aria-expanded', 'false');
+  });
 }
 async function copySetupInvite() {
   const button = $('#make-link');
@@ -924,7 +1120,6 @@ async function startCall() {
   state.meterContext?.resume().catch(() => {});
   if (!state.room) { state.room = secureRoomId(); history.replaceState({}, '', `?room=${state.room}`); }
   activateInCallUI();
-  if (state.patientPreview) syncMediaButtons();
   if (state.role === 'host') {
     if (!state.musicFile) generateAmbientMusic();
     state.audio = new Audio(); state.audio.loop = true; state.audio.volume = .7; state.audio.preload = 'auto';
