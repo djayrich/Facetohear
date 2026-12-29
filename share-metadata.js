@@ -13,7 +13,6 @@ export function withInviteMetadata(html, language = 'en') {
   const copy = inviteCopy[language.toLowerCase().split('-')[0]] || inviteCopy.en;
   const title = escapeAttribute(`FaceToEar — ${copy.title}`);
   const description = escapeAttribute(copy.description);
-  html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`);
   for (const [property, value] of [
     ['og:title', title], ['og:description', description],
     ['twitter:title', title], ['twitter:description', description],
