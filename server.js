@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
 import { WebSocketServer, WebSocket } from 'ws';
 import { withInviteMetadata } from './share-metadata.js';
+import { handleIceConfigRequest } from './turn-config.js';
 
 const distRoot = resolve('dist');
 const rooms = new Map();
@@ -19,6 +20,10 @@ const mimeTypes = {
 };
 
 const server = createServer((request, response) => {
+  if (new URL(request.url, 'http://localhost').pathname === '/ice-config') {
+    handleIceConfigRequest(request, response);
+    return;
+  }
   let pathname;
   try {
     pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);

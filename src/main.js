@@ -1114,6 +1114,17 @@ function socketConnect() {
     ws.onerror = error => { clearInterval(ws.keepAliveTimer); reject(error); };
   });
 }
+async function loadIceServers() {
+  try {
+    const response = await fetch('/ice-config', { cache: 'no-store', headers: { accept: 'application/json' } });
+    if (!response.ok) throw new Error(`ICE config request returned ${response.status}`);
+    const config = await response.json();
+    if (Array.isArray(config.iceServers) && config.iceServers.some(server => server?.urls)) return config.iceServers;
+  } catch (error) {
+    console.warn('Não foi possível carregar configuração TURN; a tentar ligação direta.', error);
+  }
+  return [{ urls: 'stun:stun.l.google.com:19302' }];
+}
 async function startCall() {
   if (state.callStarted) return; state.callStarted = true;
   const previewMusicWasPlaying = state.role === 'host' && state.previewAudio && !state.previewAudio.paused;
@@ -1128,7 +1139,7 @@ async function startCall() {
   }
   try {
     const ws = await socketConnect();
-    const pc = state.pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+    const pc = state.pc = new RTCPeerConnection({ iceServers: await loadIceServers() });
     // Only the offerer creates transceivers. An answerer's independently created
     // addTransceiver() instances cannot be associated with an incoming SDP offer.
     if (state.role === 'host') {
