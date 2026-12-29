@@ -547,6 +547,13 @@ function createInviteLink() {
   const url = new URL(location.href); url.searchParams.set('room', state.room); url.searchParams.delete('join'); history.replaceState({}, '', url);
   if ($('#start-call')) $('#start-call').disabled = !state.localStream;
 }
+function syncInviteAvailability() {
+  const canShare = state.role === 'host' && state.joined;
+  ['#make-link', '#call-invite', '#call-copy', '#call-share'].forEach(selector => {
+    const button = $(selector);
+    if (button) button.disabled = !canShare;
+  });
+}
 function generateAmbientMusic(autoPlay = false) {
   stopMusicPreview();
   const moods = [
@@ -883,7 +890,7 @@ function showInviteUnavailable(reason) {
   state.callMusicContext?.close().catch(() => {});
   document.body.classList.remove('setup-mode', 'call-live-mode', 'brand-loading', 'media-permission-required', 'media-access-needed', 'permission-brand-corner', 'mobile-session-compact');
   document.body.classList.add('invite-unavailable');
-  shell(`<main class="invite-unavailable-screen"><section class="invite-unavailable-card"><img class="invite-unavailable-mascot" src="/FaceToEar-Mascot-Transparent.png" alt="Mascote FaceToEar"><span class="invite-unavailable-kicker">CONSULTA INDIVIDUAL</span><h1>${reason === 'full' ? 'Esta chamada já tem duas pessoas' : 'Este convite já não está disponível'}</h1><p>${reason === 'full' ? 'A chamada já começou e atingiu o limite de participantes.' : 'A chamada pode ter terminado ou este link pode já ter sido usado.'}</p><p class="invite-unavailable-note">O FaceToEar foi feito para consultas entre duas pessoas. Chamadas de grupo não são suportadas. Pede à pessoa que criou o convite para iniciar uma nova chamada e partilhar um link novo.</p><a class="invite-unavailable-home" href="/">Voltar ao início</a></section></main>`);
+  shell(`<main class="invite-unavailable-screen"><section class="invite-unavailable-card"><div class="invite-unavailable-brand"><img class="invite-unavailable-mascot" src="/FaceToEar-Coffee-Break.png" alt="Mascote FaceToEar"><img class="invite-unavailable-wordmark" src="/FaceToEar-Fraunces-tight-dark.svg" alt="facetoear"></div><h1>${reason === 'full' ? 'Esta chamada já tem duas pessoas' : 'Este convite já não está disponível'}</h1><p>${reason === 'full' ? 'A chamada já começou e atingiu o limite de participantes.' : 'A chamada pode ter terminado ou este link pode já ter sido usado.'}</p><a class="invite-unavailable-home" href="/">Iniciar outra chamada</a></section></main>`);
 }
 function setCallMusicSource(file, autoPlay = false) {
   if (!file || !state.audio) return;
@@ -1103,6 +1110,7 @@ function closeMediaDeviceMenus() {
 }
 async function copySetupInvite() {
   const button = $('#make-link');
+  if (state.role !== 'host' || !state.joined) return;
   const url = inviteUrl();
   try {
     await navigator.clipboard.writeText(url);
@@ -1226,7 +1234,7 @@ async function startCall() {
     // Serialize signaling: async SDP operations must never race ICE messages.
     const handleSignal = async message => {
       if (state.roomUnavailable) return;
-      if (message.type === 'joined') state.joined = true;
+      if (message.type === 'joined') { state.joined = true; syncInviteAvailability(); }
       if (message.type === 'peer-joined' || (message.type === 'joined' && message.peerPresent)) {
         state.remoteParticipantPresent = true;
         syncRemoteParticipantStage();
@@ -1301,6 +1309,7 @@ function callView() {
   shell(`<main class="call-wrap"><div class="call-topline"><div><div class="eyebrow"><span class="eyebrow-line"></span>CONSULTA PRIVADA</div><h1>Um espaço para <em>estar.</em></h1></div><div class="call-live"><span></span><b id="call-status">A preparar a tua sala…</b><small>LINK PRIVADO</small></div></div><section class="call-stage"><div class="remote-tile"><video id="remote-video" autoplay playsinline></video><div id="remote-wait" class="remote-wait"><div class="wait-orbit"><span></span></div><b>O teu espaço está pronto</b><small>Partilha o link para convidar a outra pessoa</small><button id="call-copy">${icon('copy', 15)} Copiar link</button></div><div class="tile-bottom"><span><i class="audio-dot"></i> Participante</span><span class="voice-tag">${icon('sound', 14)} voz</span></div></div><canvas id="annotation-canvas" aria-label="Área partilhada de desenho"></canvas>${state.role === 'host' ? `<div class="drawing-tools" role="toolbar" aria-label="Ferramentas de desenho"><button id="draw-pen" class="drawing-tool" aria-pressed="false" title="Lápis" aria-label="Lápis">${icon('pencil', 18)}</button><input id="draw-width" class="drawing-width-slider" type="range" min="1" max="10" value="2" step="1" title="Espessura do traço" aria-label="Espessura do traço"><button id="draw-eraser" class="drawing-tool" title="Borracha" aria-label="Borracha">${icon('eraser', 18)}</button><div class="drawing-color-group"><button id="draw-color" type="button" class="drawing-color active drawing-color-picker" style="--drawing-swatch:#ffffff" title="Escolher cor" aria-label="Cor do lápis" aria-expanded="false" aria-haspopup="dialog" aria-controls="draw-color-popup"></button><div id="draw-color-popup" class="drawing-color-popup" role="dialog" aria-label="Escolher cor do lápis" hidden><div class="drawing-picker-heading"><span>Cor do lápis</span><button type="button" id="draw-color-close" aria-label="Fechar seletor">×</button></div><div id="draw-color-field" class="drawing-color-field" tabindex="0" aria-label="Saturação e brilho, usa as setas para ajustar"><span id="draw-color-cursor" aria-hidden="true"></span></div><input id="draw-color-hue" class="drawing-color-hue" type="range" min="0" max="359" value="0" aria-label="Matiz"><div class="drawing-color-footer"><span id="draw-color-preview" class="drawing-color-preview" aria-hidden="true"></span><input id="draw-color-hex" type="text" value="#FFFFFF" maxlength="7" spellcheck="false" aria-label="Código hexadecimal da cor"><button type="button" id="draw-color-done">OK</button></div></div></div><button id="draw-clear" class="drawing-tool" title="Apagar tudo" aria-label="Apagar tudo">×</button></div>` : ''}<div class="self-tile"><video id="self-video" autoplay muted playsinline></video><div class="self-caption">${icon('check', 13)} Tu</div></div><div id="music-volume-wrap" class="music-volume hidden"><span class="vol-icon">${icon('music', 16)}</span><span id="call-music-name">Som de fundo</span><button id="call-music-toggle" class="call-music-toggle" type="button" title="Reproduzir música" aria-label="Reproduzir música">${icon('play', 16)}</button><input id="remote-volume" type="range" min="0" max="100" value="70" aria-label="Volume do som de fundo"><b id="vol-number">70%</b></div></section><div class="call-toolbar"><div class="call-hint"><span class="hint-spark">✳</span> Vai ao teu ritmo. Estás num espaço privado.</div><div class="call-actions"><button id="call-mic" class="call-control">${icon('mic', 19)}<span>Microfone</span></button><button id="call-cam" class="call-control">${icon('camera', 19)}<span>Câmara</span></button><button id="end-call" class="end-control">${icon('end', 18)}<span>Terminar</span></button></div><button id="call-share" class="share-call">${icon('copy', 16)} Copiar convite</button></div></main>`);
   $('#self-video').srcObject = state.canvas.captureStream(24); $('#self-video').play().catch(() => {});
   $('#call-copy').addEventListener('click', copyInvite); $('#call-share').addEventListener('click', copyInvite);
+  syncInviteAvailability();
   $('#call-mic').setAttribute('aria-label', 'Microfone'); $('#call-mic').title = 'Microfone';
   $('#call-cam').setAttribute('aria-label', 'Câmara'); $('#call-cam').title = 'Câmara';
   $('#end-call').setAttribute('aria-label', 'Terminar chamada'); $('#end-call').title = 'Terminar chamada';
@@ -1594,6 +1603,7 @@ function redrawDrawing() {
 }
 async function copyInvite() {
   const button = $('#call-invite');
+  if (state.role !== 'host' || !state.joined) return;
   try {
     await navigator.clipboard.writeText(inviteUrl());
     if (!button) return;

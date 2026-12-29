@@ -23,21 +23,14 @@ function configureSignaling(server) {
         const peers = rooms.get(requestedRoom) || new Set();
         const hostPresent = [...peers].some(peer => peer.roomRole === 'host');
         if (role === 'guest' && !hostPresent) {
-          if ([...peers].some(peer => peer.roomRole === 'guest')) return socket.send(JSON.stringify({ type: 'full' }));
+          socket.send(JSON.stringify({ type: 'unavailable' }));
+          socket.close(1008, 'No active host');
+          return;
         }
         if (peers.size >= 2 || [...peers].some(peer => peer.roomRole === role)) return socket.send(JSON.stringify({ type: 'full' }));
         room = requestedRoom;
         socket.roomRole = role;
         peers.add(socket); rooms.set(requestedRoom, peers);
-        if (role === 'guest' && !hostPresent) {
-          socket.hostWaitTimer = setTimeout(() => {
-            const currentPeers = rooms.get(requestedRoom);
-            const hostArrived = [...(currentPeers || [])].some(peer => peer.roomRole === 'host');
-            if (hostArrived || socket.readyState !== 1) return;
-            socket.send(JSON.stringify({ type: 'unavailable' }), () => socket.close(1008, 'No active host'));
-          }, 15_000);
-        }
-        if (role === 'host') for (const peer of peers) clearTimeout(peer.hostWaitTimer);
         socket.send(JSON.stringify({ type: 'joined', peerPresent: peers.size === 2 }));
         if (peers.size === 2) for (const peer of peers) if (peer !== socket && peer.readyState === 1) peer.send(JSON.stringify({ type: 'peer-joined' }));
         return;
@@ -47,7 +40,6 @@ function configureSignaling(server) {
       for (const peer of peers) if (peer !== socket && peer.readyState === 1) peer.send(raw.toString());
     });
     socket.on('close', () => {
-      clearTimeout(socket.hostWaitTimer);
       if (!room) return;
       const peers = rooms.get(room); peers?.delete(socket);
       if (peers?.size) for (const peer of peers) if (peer.readyState === 1) peer.send(JSON.stringify({ type: 'peer-left' }));
