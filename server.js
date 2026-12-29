@@ -73,17 +73,37 @@ wss.on('connection', socket => {
     if (message.type === 'keepalive') return;
 
     if (message.type === 'join') {
-      room = String(message.room || '').slice(0, 100);
-      if (!room) return socket.close(1008, 'Room required');
+      const requestedRoom = String(message.room || '').slice(0, 100);
+      const role = message.role === 'guest' ? 'guest' : 'host';
+      if (!requestedRoom) return socket.close(1008, 'Room required');
 
-      const peers = rooms.get(room) || new Set();
-      if (peers.size >= 2) {
+      const peers = rooms.get(requestedRoom) || new Set();
+      const hostPresent = [...peers].some(peer => peer.roomRole === 'host');
+      if (role === 'guest' && !hostPresent) {
+        // Allow a host that is still waking up on Render to join the same room.
+        if ([...peers].some(peer => peer.roomRole === 'guest')) {
+          socket.send(JSON.stringify({ type: 'full' }));
+          return;
+        }
+      }
+      if (peers.size >= 2 || [...peers].some(peer => peer.roomRole === role)) {
         socket.send(JSON.stringify({ type: 'full' }));
         return;
       }
 
+      room = requestedRoom;
+      socket.roomRole = role;
       peers.add(socket);
-      rooms.set(room, peers);
+      rooms.set(requestedRoom, peers);
+      if (role === 'guest' && !hostPresent) {
+        socket.hostWaitTimer = setTimeout(() => {
+          const currentPeers = rooms.get(requestedRoom);
+          const hostArrived = [...(currentPeers || [])].some(peer => peer.roomRole === 'host');
+          if (hostArrived || socket.readyState !== WebSocket.OPEN) return;
+          socket.send(JSON.stringify({ type: 'unavailable' }), () => socket.close(1008, 'No active host'));
+        }, 15_000);
+      }
+      if (role === 'host') for (const peer of peers) clearTimeout(peer.hostWaitTimer);
       socket.send(JSON.stringify({ type: 'joined', peerPresent: peers.size === 2 }));
       if (peers.size === 2) {
         for (const peer of peers) {
@@ -100,6 +120,7 @@ wss.on('connection', socket => {
   });
 
   socket.on('close', () => {
+    clearTimeout(socket.hostWaitTimer);
     if (!room) return;
     const peers = rooms.get(room);
     if (!peers) return;
