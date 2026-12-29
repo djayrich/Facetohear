@@ -1,7 +1,8 @@
-import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
 import { WebSocketServer, WebSocket } from 'ws';
+import { withInviteMetadata } from './share-metadata.js';
 
 const distRoot = resolve('dist');
 const rooms = new Map();
@@ -31,6 +32,7 @@ const server = createServer((request, response) => {
   const file = isInsideDist && existsSync(requestedFile) && statSync(requestedFile).isFile()
     ? requestedFile
     : resolve(distRoot, 'index.html');
+  const requestUrl = new URL(request.url, 'http://localhost');
 
   if (!existsSync(file)) {
     response.writeHead(503, { 'content-type': 'text/plain; charset=utf-8' }).end('App build is missing');
@@ -42,6 +44,11 @@ const server = createServer((request, response) => {
     'cache-control': extname(file) === '.html' ? 'no-cache' : 'public, max-age=3600',
     'x-content-type-options': 'nosniff',
   });
+  if (file === resolve(distRoot, 'index.html') && requestUrl.searchParams.has('join')) {
+    const html = readFileSync(file, 'utf8');
+    response.end(withInviteMetadata(html, requestUrl.searchParams.get('lang') || 'en'));
+    return;
+  }
   createReadStream(file).pipe(response);
 });
 

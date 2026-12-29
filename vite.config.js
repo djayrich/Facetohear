@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { WebSocketServer } from 'ws';
+import { withInviteMetadata } from './share-metadata.js';
 
 const rooms = new Map();
 function configureSignaling(server) {
@@ -39,6 +40,14 @@ function configureSignaling(server) {
 function signaling() {
   return {
     name: 'facetoear-signaling',
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html, context) {
+        const requestUrl = new URL(context.path, 'http://localhost');
+        if (!requestUrl.searchParams.has('join')) return html;
+        return withInviteMetadata(html, requestUrl.searchParams.get('lang') || 'en');
+      },
+    },
     configureServer: configureSignaling,
     configurePreviewServer: configureSignaling,
   };
