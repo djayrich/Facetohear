@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import { WebSocketServer } from 'ws';
 import { withInviteMetadata } from './share-metadata.js';
+import { handleIceConfigRequest } from './turn-config.js';
 
 const rooms = new Map();
 function configureSignaling(server) {
@@ -40,6 +41,14 @@ function configureSignaling(server) {
 function signaling() {
   return {
     name: 'facetoear-signaling',
+    configureServer(server) {
+      server.middlewares.use('/ice-config', handleIceConfigRequest);
+      configureSignaling(server);
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use('/ice-config', handleIceConfigRequest);
+      configureSignaling(server);
+    },
     transformIndexHtml: {
       order: 'pre',
       handler(html, context) {
@@ -48,8 +57,6 @@ function signaling() {
         return withInviteMetadata(html, requestUrl.searchParams.get('lang') || 'en');
       },
     },
-    configureServer: configureSignaling,
-    configurePreviewServer: configureSignaling,
   };
 }
 
