@@ -74,7 +74,7 @@ function inviteUrl() {
   const url = new URL('/', origin);
   url.searchParams.set('room', state.room);
   url.searchParams.set('join', '1');
-  url.searchParams.set('lang', deviceLanguage.split('-')[0]);
+  url.searchParams.set('lang', deviceLanguage);
   url.searchParams.set('share', secureRoomId());
   return url.href;
 }
@@ -377,8 +377,11 @@ function setupProcessor() {
         sctx.filter = `blur(${(.6 + darkness * 1.25).toFixed(2)}px) ${grade}`;
         sctx.drawImage(video, 0, 0, soft.width, soft.height); sctx.filter = 'none';
         const frame = sctx.getImageData(0, 0, soft.width, soft.height);
+        if (!state.denoisePrevious || state.denoisePrevious.length !== frame.data.length) {
+          state.denoisePrevious = new Uint8ClampedArray(frame.data.length);
+        }
         enhanceSoftFrame(frame.data, state.denoisePrevious, darkness);
-        state.denoisePrevious = frame.data.slice();
+        state.denoisePrevious.set(frame.data);
         sctx.putImageData(frame, 0, 0);
         ctx.drawImage(soft, 0, 0, canvas.width, canvas.height);
       }
@@ -888,9 +891,23 @@ function showInviteUnavailable(reason) {
   }
   for (const player of [state.audio, state.previewAudio, ...state.remoteAudioPlayers]) player?.pause();
   state.callMusicContext?.close().catch(() => {});
+  const inviteLanguage = (new URLSearchParams(location.search).get('lang') || deviceLanguage).toLowerCase();
+  document.documentElement.lang = inviteLanguage;
+  const languageKey = inviteLanguage.startsWith('pt-br') ? 'pt-br' : inviteLanguage.split('-')[0];
+  const fallbackCopyByLanguage = {
+    en: { expiredTitle: 'This invite is no longer available', expiredDescription: 'The call may have ended or this link may already have been used.', fullTitle: 'This call is already full', fullDescription: 'The call has started and already has two participants.', restart: 'Start another call' },
+    pt: { expiredTitle: 'Este convite já não está disponível', expiredDescription: 'A chamada pode ter terminado ou este link já ter sido usado.', fullTitle: 'Esta chamada já tem duas pessoas', fullDescription: 'A chamada já começou e atingiu o limite de participantes.', restart: 'Iniciar outra chamada' },
+    'pt-br': { expiredTitle: 'Este convite não está mais disponível', expiredDescription: 'A chamada pode ter terminado ou este link já pode ter sido usado.', fullTitle: 'Esta chamada já tem duas pessoas', fullDescription: 'A chamada já começou e atingiu o limite de participantes.', restart: 'Iniciar outra chamada' },
+    es: { expiredTitle: 'Esta invitación ya no está disponible', expiredDescription: 'La llamada puede haber terminado o este enlace ya se ha utilizado.', fullTitle: 'Esta llamada ya tiene dos personas', fullDescription: 'La llamada ha empezado y ya tiene dos participantes.', restart: 'Iniciar otra llamada' },
+    fr: { expiredTitle: 'Cette invitation n’est plus disponible', expiredDescription: 'L’appel est peut-être terminé ou ce lien a déjà été utilisé.', fullTitle: 'Cet appel a déjà deux participants', fullDescription: 'L’appel a commencé et la limite de participants est atteinte.', restart: 'Démarrer un autre appel' },
+    de: { expiredTitle: 'Diese Einladung ist nicht mehr verfügbar', expiredDescription: 'Der Anruf ist möglicherweise beendet oder dieser Link wurde bereits verwendet.', fullTitle: 'Dieser Anruf ist bereits voll', fullDescription: 'Der Anruf hat begonnen und bereits zwei Teilnehmende.', restart: 'Neuen Anruf starten' },
+    it: { expiredTitle: 'Questo invito non è più disponibile', expiredDescription: 'La chiamata potrebbe essere terminata o questo link potrebbe essere già stato usato.', fullTitle: 'Questa chiamata è già al completo', fullDescription: 'La chiamata è iniziata e ci sono già due partecipanti.', restart: 'Avvia un’altra chiamata' },
+  };
+  const fallbackCopy = fallbackCopyByLanguage[languageKey] || fallbackCopyByLanguage.en;
+  const full = reason === 'full';
   document.body.classList.remove('setup-mode', 'call-live-mode', 'brand-loading', 'media-permission-required', 'media-access-needed', 'permission-brand-corner', 'mobile-session-compact');
   document.body.classList.add('invite-unavailable');
-  shell(`<main class="invite-unavailable-screen"><section class="invite-unavailable-card"><div class="invite-unavailable-brand"><img class="invite-unavailable-mascot" src="/FaceToEar-Coffee-Break.png" alt="Mascote FaceToEar"><img class="invite-unavailable-wordmark" src="/FaceToEar-Fraunces-tight-dark.svg" alt="facetoear"></div><h1>${reason === 'full' ? 'Esta chamada já tem duas pessoas' : 'Este convite já não está disponível'}</h1><p>${reason === 'full' ? 'A chamada já começou e atingiu o limite de participantes.' : 'A chamada pode ter terminado ou este link pode já ter sido usado.'}</p><a class="invite-unavailable-home" href="/">Iniciar outra chamada</a></section></main>`);
+  shell(`<main class="invite-unavailable-screen"><section class="invite-unavailable-card"><div class="invite-unavailable-brand"><img class="invite-unavailable-mascot" src="/FaceToEar-Coffee-Break.png" alt="FaceToEar mascot"><img class="invite-unavailable-wordmark" src="/FaceToEar-Fraunces-tight-dark.svg" alt="facetoear"></div><h1>${full ? fallbackCopy.fullTitle : fallbackCopy.expiredTitle}</h1><p>${full ? fallbackCopy.fullDescription : fallbackCopy.expiredDescription}</p><a class="invite-unavailable-home" href="/">${fallbackCopy.restart}</a></section></main>`);
 }
 function setCallMusicSource(file, autoPlay = false) {
   if (!file || !state.audio) return;

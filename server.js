@@ -44,9 +44,10 @@ const server = createServer((request, response) => {
     return;
   }
 
+  const isHashedBuildAsset = file.startsWith(`${resolve(distRoot, 'assets')}${sep}`);
   response.writeHead(200, {
     'content-type': mimeTypes[extname(file)] || 'application/octet-stream',
-    'cache-control': extname(file) === '.html' ? 'no-cache' : 'public, max-age=3600',
+    'cache-control': extname(file) === '.html' ? 'no-cache' : isHashedBuildAsset ? 'public, max-age=31536000, immutable' : 'public, max-age=3600',
     'x-content-type-options': 'nosniff',
   });
   if (file === resolve(distRoot, 'index.html') && requestUrl.searchParams.has('join')) {
